@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0](https://github.com/forbiddenlink/mythos/compare/v1.26.1...v1.27.0) (2026-11-30)
+
+
+### Features
+
+* **teachers:** add printable Greek vs Norse classroom unit ([#377](https://github.com/forbiddenlink/mythos/issues/377)) ([6f7c072](https://github.com/forbiddenlink/mythos/commit/6f7c0725aeeb4534a52c2cdf2a8aa5d154e478d3))
+
 ## [1.26.1](https://github.com/forbiddenlink/mythos/compare/v1.26.0...v1.26.1) (2026-11-28)
 
 
