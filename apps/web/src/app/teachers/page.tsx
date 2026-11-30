@@ -38,6 +38,11 @@ export const metadata: Metadata = generateBaseMetadata({
 /** Classroom tools that already exist elsewhere on the site. */
 const TOOLS = [
   {
+    title: "Greek vs Norse unit",
+    href: "/teachers/greek-vs-norse",
+    body: "A printable classroom unit with learning goals, a comparison table, two short readings, ten questions and an answer key. Free, with no sign-up.",
+  },
+  {
     title: "Quizzes",
     href: "/quiz",
     body: "Multiple-choice rounds on figures, symbols and domains. Wrong answers name the right one, and students can add the figures they missed to a review deck.",
@@ -149,8 +154,8 @@ export default function TeachersPage() {
             One sheet per tradition: match figures to their roles, complete
             family relationships, fill in a word bank and answer short
             questions. The answer key prints on its own page, on A4 or US
-            Letter. To assign one, open the worksheet and use Share to
-            Google Classroom.
+            Letter. To assign one, open the worksheet and use Share to Google
+            Classroom.
           </p>
           <EntityGrid>
             {traditions.map((pantheon, index) => (
