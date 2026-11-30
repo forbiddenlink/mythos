@@ -94,7 +94,7 @@ export const PASSAGES: readonly Passage[] = [
     paragraphs: [
       "The Icelandic writer Snorri Sturluson says that before there was an earth, there was only Ginnungagap, a great empty gap. To its north lay Niflheim, a land of ice. To its south lay Muspelheim, a land of fire. Where the frost met the heat, it melted, and the giant Ymir took shape.",
       "Odin and his brothers Vili and Ve killed Ymir. From his body they made the world: his flesh became the earth, his blood the sea, and his skull the sky. The gods built their home, Asgard, and a rainbow bridge called Bifrost joined it to Midgard, the world of humans.",
-      "Snorri also tells of Ragnarok, the end of the world. A winter called Fimbulvetr comes first, with no summer between. Then the wolf Fenrir breaks loose and the gods ride out to fight. Odin is killed by Fenrir. In Snorri's account, a new green earth rises from the sea afterward.",
+      "Snorri also tells of Ragnarok, the end of the world. First comes Fimbulvetr, three winters in a row with no summer between. Then the wolf Fenrir breaks loose and the gods ride out to fight. Odin is killed by Fenrir. In Snorri's account, a new green earth rises from the sea afterward.",
     ],
   },
 ];
