@@ -9,7 +9,10 @@ import {
   TagList,
 } from "@/components/content/detail-parts";
 import { EntryFaq } from "@/components/content/EntryFaq";
-import { ReadingParagraph } from "@/components/content/reading-prose";
+import {
+  InlineMarkdown,
+  ReadingParagraph,
+} from "@/components/content/reading-prose";
 import { AboutThisPage } from "@/components/layout/about-this-page";
 import { NextSteps } from "@/components/layout/NextSteps";
 import {
@@ -161,12 +164,20 @@ function DeityAccount({ deity }: Readonly<{ deity: ComparisonDeity }>) {
       <p className="type-eyebrow">{deity.pantheonName}</p>
       <h3 className="type-h3 mt-1 text-foreground">{deity.displayName}</h3>
       <div className="mt-3 space-y-3 font-body text-[1.0625rem] leading-relaxed text-foreground/90">
-        {deity.description ? <p>{deity.description}</p> : null}
+        {deity.description ? (
+          <p>
+            <InlineMarkdown text={deity.description} />
+          </p>
+        ) : null}
         {deity.originStory ? (
-          <p className="text-muted-foreground">{deity.originStory}</p>
+          <p className="text-muted-foreground">
+            <InlineMarkdown text={deity.originStory} />
+          </p>
         ) : null}
         {deity.bioExcerpt ? (
-          <p className="text-muted-foreground">{deity.bioExcerpt}</p>
+          <p className="text-muted-foreground">
+            <InlineMarkdown text={deity.bioExcerpt} />
+          </p>
         ) : null}
       </div>
       <Link
