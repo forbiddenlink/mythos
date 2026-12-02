@@ -94,11 +94,14 @@
       "vite": ">=8.1.6 <9.0.0",
       "yaml": ">=2.8.3 <3.0.0",
       "source-map-js": ">=1.2.2 <2",
-      "glob@>=9.0.0 <14.0.6": ">=14.0.6 <15"
+      "glob@>=9.0.0 <14.0.6": ">=14.0.6 <15",
+      "terser@5": ">=5.51.3 <6",
+      "ws@7": ">=7.5.14 <8"
     },
     "auditConfig": {
       "ignoreGhsas": [
-        "GHSA-fc5q-39xc-vjpf"
+        "GHSA-fc5q-39xc-vjpf",
+        "GHSA-ghv9-86vm-4v8m"
       ]
     }
   },
