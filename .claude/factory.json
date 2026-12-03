@@ -1,0 +1,12 @@
+{
+  "testCmd": "pnpm test",
+  "typeCmd": "pnpm --filter web exec tsc --noEmit",
+  "lintCmd": "pnpm lint",
+  "humanPaths": [
+    "/lib/oracle/",
+    "/src/data/",
+    "/lib/csp\\.ts$"
+  ],
+  "openPr": true,
+  "reviewVendor": "openai"
+}
