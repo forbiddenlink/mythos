@@ -49,6 +49,9 @@ export function ConsentGatedSentry() {
                 // comes from third-party/SDK code and is not actionable.
                 /Failed to read the 'localStorage' property from 'Window'/,
               ],
+              // Scripts injected by bots/extensions run as app:///executors/*.js
+              // and are not our code (MYTHOS-17).
+              denyUrls: [/^app:\/\/\/executors\//],
               replaysOnErrorSampleRate: replayEnabled ? 1 : 0,
               replaysSessionSampleRate: 0,
               integrations: replayEnabled
