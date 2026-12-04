@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.3](https://github.com/forbiddenlink/mythos/compare/v1.27.2...v1.27.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** patch transitive minimatch ([#386](https://github.com/forbiddenlink/mythos/issues/386)) ([82539c3](https://github.com/forbiddenlink/mythos/commit/82539c330b74530ef239dd44adb2e93c43846a20))
+
+## [1.27.2](https://github.com/forbiddenlink/mythos/compare/v1.27.1...v1.27.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **compare:** render bold markup in compare page deity accounts ([#383](https://github.com/forbiddenlink/mythos/issues/383)) ([754a12a](https://github.com/forbiddenlink/mythos/commit/754a12a46b84d524eb3459e4c6e70f84fd702150))
+
 ## [1.27.1](https://github.com/forbiddenlink/mythos/compare/v1.27.0...v1.27.1) (2026-12-01)
 
 

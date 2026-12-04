@@ -61,4 +61,19 @@ describe("Sentry consent lifecycle", () => {
     await act(async () => vi.dynamicImportSettled());
     expect(sentry.init).toHaveBeenCalledTimes(1);
   });
+
+  it("denies events from injected executor scripts", async () => {
+    localStorage.setItem("mythos-cookie-consent", "accepted");
+    render(<ConsentGatedSentry />);
+    await waitFor(() => expect(sentry.init).toHaveBeenCalledTimes(1));
+    const { denyUrls } = sentry.init.mock.calls[0][0] as {
+      denyUrls: RegExp[];
+    };
+    expect(denyUrls.some((re) => re.test("app:///executors/200.js"))).toBe(
+      true,
+    );
+    expect(
+      denyUrls.some((re) => re.test("https://mythos.example/app.js")),
+    ).toBe(false);
+  });
 });
