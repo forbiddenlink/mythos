@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.4](https://github.com/forbiddenlink/mythos/compare/v1.27.3...v1.27.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Upstash SDKs for 2026-11 security advisories ([#384](https://github.com/forbiddenlink/mythos/issues/384)) ([6d1cb7b](https://github.com/forbiddenlink/mythos/commit/6d1cb7bd4c34a7d270f9874ad2f4f28d4a343380))
+* **sentry:** drop events from injected executor scripts ([#390](https://github.com/forbiddenlink/mythos/issues/390)) ([3c27e6d](https://github.com/forbiddenlink/mythos/commit/3c27e6dc897f0e19521cbd189e4245dcbf0673b5))
+
 ## [1.27.3](https://github.com/forbiddenlink/mythos/compare/v1.27.2...v1.27.3) (2026-12-02)
 
 
