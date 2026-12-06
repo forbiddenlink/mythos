@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.6](https://github.com/forbiddenlink/mythos/compare/v1.27.5...v1.27.6) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** override cross-spawn to 7.1.x for GHSA-ghv9-86vm-4v8m ([#396](https://github.com/forbiddenlink/mythos/issues/396)) ([b9ff77a](https://github.com/forbiddenlink/mythos/commit/b9ff77ad21c8c3c14fd4f662a227b104c53f7fb1))
+
 ## [1.27.5](https://github.com/forbiddenlink/mythos/compare/v1.27.4...v1.27.5) (2026-12-04)
 
 
