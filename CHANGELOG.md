@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.8](https://github.com/forbiddenlink/mythos/compare/v1.27.7...v1.27.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* **release:** request workflows permission on the release app token ([#399](https://github.com/forbiddenlink/mythos/issues/399)) ([37a5e06](https://github.com/forbiddenlink/mythos/commit/37a5e06601f5bfa2cd951d7d994db17cedef39fa))
+
 ## [1.27.7](https://github.com/forbiddenlink/mythos/compare/v1.27.6...v1.27.7) (2026-12-06)
 
 
