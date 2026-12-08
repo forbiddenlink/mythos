@@ -24,10 +24,13 @@ const STORIES: DigestStory[] = [
   },
 ];
 
+const ADDRESS = "PO Box 1, Springfield, ST 00000";
+
 const ENV: DigestEnv = {
   CRON_SECRET: "s3cret",
   RESEND_API_KEY: "re_test",
   NEWSLETTER_FROM: "Mythos Atlas <digest@example.com>",
+  NEWSLETTER_POSTAL_ADDRESS: ADDRESS,
 };
 
 function fakeClient(
@@ -157,6 +160,7 @@ describe("weekly digest run", () => {
         segmentId: "seg",
         from: "a@b.co",
         send: true,
+        postalAddress: ADDRESS,
       };
       const results = await Promise.all([
         runWeeklyDigest(options),
@@ -189,6 +193,7 @@ describe("weekly digest run", () => {
       segmentId: "seg",
       from: "a@b.co",
       send: true,
+      postalAddress: ADDRESS,
     });
     expect(result).toEqual({ status: "error", step: "lock" });
     expect(client.broadcasts.create).not.toHaveBeenCalled();
@@ -283,6 +288,7 @@ describe("weekly digest run", () => {
       segmentId: "seg",
       from: "a@b.co",
       send: true,
+      postalAddress: ADDRESS,
     });
     expect(result).toMatchObject({ status: "sent", id: "bc_draft" });
     expect(on.broadcasts.create).not.toHaveBeenCalled();
@@ -326,6 +332,52 @@ describe("weekly digest run", () => {
     expect(client.broadcasts.send).not.toHaveBeenCalled();
   });
 
+  it("drafts but never sends when no mailing address is set", async () => {
+    const base = {
+      lock: fakeLock(),
+      stories: STORIES,
+      journeys: [],
+      now: NOW,
+      segmentId: "seg",
+      from: "a@b.co",
+      send: true,
+    };
+    for (const postalAddress of [undefined, null, ""]) {
+      const fresh = fakeClient();
+      const result = await runWeeklyDigest({
+        ...base,
+        lock: fakeLock(),
+        client: fresh,
+        postalAddress,
+      });
+      expect(result).toEqual({
+        status: "blocked",
+        reason: "no_postal_address",
+        id: "bc_new",
+        name: NAME,
+      });
+      expect(fresh.broadcasts.create).toHaveBeenCalledTimes(1);
+      expect(fresh.broadcasts.send).not.toHaveBeenCalled();
+    }
+
+    const drafted = fakeClient([{ id: "bc_draft", name: NAME, status: "draft" }]);
+    const existing = await runWeeklyDigest({ ...base, client: drafted });
+    expect(existing).toMatchObject({ status: "blocked", id: "bc_draft" });
+    expect(drafted.broadcasts.send).not.toHaveBeenCalled();
+  });
+
+  it("blocks the send through the route when the address env is blank", async () => {
+    const client = fakeClient();
+    const res = await handle(req("Bearer s3cret"), client, {
+      ...ENV,
+      NEWSLETTER_DIGEST_SEND: "true",
+      NEWSLETTER_POSTAL_ADDRESS: "  ",
+    }).response;
+    expect(res.status).toBe(412);
+    expect(await res.json()).toMatchObject({ ok: false, status: "blocked" });
+    expect(client.broadcasts.send).not.toHaveBeenCalled();
+  });
+
   it("skips quietly when the catalog has no eligible story", async () => {
     const client = fakeClient();
     const result = await runWeeklyDigest({
@@ -337,6 +389,7 @@ describe("weekly digest run", () => {
       segmentId: "seg",
       from: "a@b.co",
       send: true,
+      postalAddress: ADDRESS,
     });
     expect(result).toEqual({ status: "no_story" });
     expect(client.broadcasts.list).not.toHaveBeenCalled();

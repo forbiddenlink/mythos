@@ -374,7 +374,7 @@ describe("POST /api/newsletter", () => {
     const sent = resend.send.mock.calls[0]?.[0] as { to: string; text: string };
     expect(sent.to).toBe("reader@example.com");
     const token = decodeURIComponent(
-      /confirm\?token=([^\s"]+)/.exec(sent.text)?.[1] ?? "",
+      /confirm\?token=([^\s"&]+)/.exec(sent.text)?.[1] ?? "",
     );
     expect(verifyConfirmToken(token, "re_test")).toEqual({
       ok: true,
