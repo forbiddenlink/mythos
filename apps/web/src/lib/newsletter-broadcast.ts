@@ -57,6 +57,7 @@ export type DigestRunResult =
   | { status: "exists"; id: string; broadcastStatus: string }
   | { status: "drafted"; id: string; name: string }
   | { status: "sent"; id: string; name: string }
+  | { status: "blocked"; reason: "no_postal_address"; id: string; name: string }
   | { status: "error"; step: "lock" | "list" | "create" | "send" };
 
 export function digestBroadcastName(weekKey: string): string {
@@ -126,7 +127,8 @@ export interface RunDigestOptions {
   from: string;
   /** Send the broadcast after creating it. Off unless explicitly enabled. */
   send: boolean;
-  /** Mailing address for the footer; omitted from the email when null. */
+  /** Mailing address for the footer. Without one the digest is drafted but
+   * never sent: CAN-SPAM expects a physical address in marketing email. */
   postalAddress?: string | null;
 }
 
@@ -139,6 +141,7 @@ export async function runWeeklyDigest(
   options: RunDigestOptions,
 ): Promise<DigestRunResult> {
   const { client, now, send } = options;
+  const hasAddress = Boolean(options.postalAddress?.trim());
   const digest = buildWeeklyDigest(options.stories, options.journeys, now, {
     postalAddress: options.postalAddress,
   });
@@ -158,6 +161,13 @@ export async function runWeeklyDigest(
 
     if (existing) {
       if (send && existing.status === "draft") {
+        if (!hasAddress)
+          return {
+            status: "blocked",
+            reason: "no_postal_address",
+            id: existing.id,
+            name,
+          };
         const sent = await client.broadcasts.send(existing.id);
         return sent.error
           ? { status: "error", step: "send" }
@@ -183,6 +193,13 @@ export async function runWeeklyDigest(
       return { status: "error", step: "create" };
 
     if (!send) return { status: "drafted", id: created.data.id, name };
+    if (!hasAddress)
+      return {
+        status: "blocked",
+        reason: "no_postal_address",
+        id: created.data.id,
+        name,
+      };
 
     const sent = await client.broadcasts.send(created.data.id);
     return sent.error
@@ -247,8 +264,8 @@ export async function handleWeeklyDigestRequest(
     postalAddress: getNewsletterPostalAddress(env),
   });
 
-  return json(
-    { ok: result.status !== "error", ...result },
-    result.status === "error" ? 502 : 200,
-  );
+  // A blocked send answers 412 so the cron run shows as failed, not green.
+  const status =
+    result.status === "error" ? 502 : result.status === "blocked" ? 412 : 200;
+  return json({ ok: status === 200, ...result }, status);
 }
