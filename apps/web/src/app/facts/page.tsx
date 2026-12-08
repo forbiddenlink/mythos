@@ -5,6 +5,7 @@ import facts from "@/data/mythology-facts.json";
 import deitiesData from "@/data/deities.json";
 import { resolveFestivalDeitySlugs } from "@/lib/antiquity-festivals";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { FESTIVALS } from "@/lib/antiquity-festivals";
 import { FactsPageClient, type FactDeityInfo } from "./FactsPageClient";
 
@@ -106,6 +107,15 @@ export default function FactsPage() {
         deityLookup={DEITY_LOOKUP}
         festivalDeitySlugs={resolveFestivalDeitySlugs(deitiesData)}
       />
+      <SourcesAndMethod>
+        <p>
+          Each fact is a short note written for the atlas, and facts do not
+          carry citations of their own. The deities linked under a fact are the
+          entries it relates to, and those pages list their sources. The
+          festival almanac is compiled from the atlas&apos;s own festival
+          records.
+        </p>
+      </SourcesAndMethod>
     </>
   );
 }
