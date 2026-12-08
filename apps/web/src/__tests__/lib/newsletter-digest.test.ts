@@ -204,8 +204,8 @@ describe("buildWeeklyDigest email links and footer", () => {
 
   it("tags every mythosatlas.com link with the issue's campaign", () => {
     const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
-    const site = hrefs(digest?.html ?? "").filter((h) =>
-      h.startsWith("https://mythosatlas.com"),
+    const site = hrefs(digest?.html ?? "").filter(
+      (h) => URL.canParse(h) && new URL(h).hostname === "mythosatlas.com",
     );
     expect(site.length).toBeGreaterThanOrEqual(3);
     for (const href of site) {
