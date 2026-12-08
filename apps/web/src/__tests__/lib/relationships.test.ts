@@ -22,14 +22,14 @@ const RELATIONSHIP_PRIORITY: Record<string, number> = {
 describe("relationships", () => {
   describe("RELATIONSHIP_LABELS", () => {
     it("should have labels for all known relationship types", () => {
-      expect(RELATIONSHIP_LABELS["parent_of"]).toBe("Parent");
-      expect(RELATIONSHIP_LABELS["child_of"]).toBe("Child");
-      expect(RELATIONSHIP_LABELS["sibling_of"]).toBe("Sibling");
-      expect(RELATIONSHIP_LABELS["spouse_of"]).toBe("Spouse");
-      expect(RELATIONSHIP_LABELS["ally_of"]).toBe("Ally");
-      expect(RELATIONSHIP_LABELS["enemy_of"]).toBe("Rival");
-      expect(RELATIONSHIP_LABELS["lover_of"]).toBe("Lover");
-      expect(RELATIONSHIP_LABELS["aspect_of"]).toBe("Aspect");
+      expect(RELATIONSHIP_LABELS.parent_of).toBe("Parent");
+      expect(RELATIONSHIP_LABELS.child_of).toBe("Child");
+      expect(RELATIONSHIP_LABELS.sibling_of).toBe("Sibling");
+      expect(RELATIONSHIP_LABELS.spouse_of).toBe("Spouse");
+      expect(RELATIONSHIP_LABELS.ally_of).toBe("Ally");
+      expect(RELATIONSHIP_LABELS.enemy_of).toBe("Rival");
+      expect(RELATIONSHIP_LABELS.lover_of).toBe("Lover");
+      expect(RELATIONSHIP_LABELS.aspect_of).toBe("Aspect");
     });
   });
 

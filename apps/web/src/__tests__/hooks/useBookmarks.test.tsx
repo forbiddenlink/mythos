@@ -323,13 +323,13 @@ describe("useBookmarks", () => {
         result.current.setReadingProgress("titanomachy", 50);
       });
 
-      expect(result.current.readingProgress["titanomachy"]).toBeDefined();
-      expect(result.current.readingProgress["titanomachy"].percentage).toBe(50);
-      expect(result.current.readingProgress["titanomachy"].storyId).toBe(
+      expect(result.current.readingProgress.titanomachy).toBeDefined();
+      expect(result.current.readingProgress.titanomachy.percentage).toBe(50);
+      expect(result.current.readingProgress.titanomachy.storyId).toBe(
         "titanomachy",
       );
       expect(
-        result.current.readingProgress["titanomachy"].updatedAt,
+        result.current.readingProgress.titanomachy.updatedAt,
       ).toBeDefined();
     });
   });
