@@ -1,0 +1,25 @@
+name: Content correction
+description: An entry has a wrong fact or a wrong source.
+labels: ["content"]
+body:
+  - type: input
+    id: page-url
+    attributes:
+      label: Page URL
+      placeholder: https://mythosatlas.com/deities/...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the text and say what is incorrect.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source that shows it
+      description: A primary text, edition, or scholarly work, with a link or citation.
+    validations:
+      required: true

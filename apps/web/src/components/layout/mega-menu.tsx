@@ -5,7 +5,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { MythosMark, type MythosMarkId } from "@/components/icons/mythos-marks";
 import {
-  PRIMARY_DIRECT_LINK,
+  PRIMARY_DIRECT_LINKS,
   PRIMARY_NAV,
 } from "@/components/layout/nav-config";
 import { useLocale, useTranslations } from "next-intl";
@@ -188,8 +188,6 @@ export function MegaMenu() {
     })),
   }));
 
-  const directActive = isActivePath(pathname, PRIMARY_DIRECT_LINK.href);
-
   return (
     <nav
       aria-label="Primary"
@@ -207,25 +205,31 @@ export function MegaMenu() {
         />
       ))}
 
-      <Link
-        href={PRIMARY_DIRECT_LINK.href}
-        aria-current={directActive ? "page" : undefined}
-        className={cn(
-          "relative inline-flex h-10 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
-          directActive
-            ? "text-foreground"
-            : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        {t(`navigation.${PRIMARY_DIRECT_LINK.labelKey}`)}
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-x-3 -bottom-[0.6875rem] h-0.5 rounded-full bg-gold transition-transform duration-300",
-            directActive ? "scale-x-100" : "scale-x-0",
-          )}
-        />
-      </Link>
+      {PRIMARY_DIRECT_LINKS.map((link) => {
+        const directActive = isActivePath(pathname, link.href);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={directActive ? "page" : undefined}
+            className={cn(
+              "relative inline-flex h-10 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+              directActive
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t(`navigation.${link.labelKey}`)}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-x-3 -bottom-[0.6875rem] h-0.5 rounded-full bg-gold transition-transform duration-300",
+                directActive ? "scale-x-100" : "scale-x-0",
+              )}
+            />
+          </Link>
+        );
+      })}
     </nav>
   );
 }

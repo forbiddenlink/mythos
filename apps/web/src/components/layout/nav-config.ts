@@ -136,11 +136,11 @@ export const PRIMARY_NAV: NavGroup[] = [
   },
 ];
 
-/** A top-level link beside the menus. */
-export const PRIMARY_DIRECT_LINK: NavItem = {
-  href: "/compare",
-  labelKey: "compare",
-};
+/** Top-level links beside the menus, in display order. */
+export const PRIMARY_DIRECT_LINKS: NavItem[] = [
+  { href: "/compare", labelKey: "compare" },
+  { href: "/support", labelKey: "support" },
+];
 
 /** Extra destinations shown only in the mobile menu's last section. */
 export const MOBILE_MORE_NAV: NavGroup = {
@@ -154,5 +154,6 @@ export const MOBILE_MORE_NAV: NavGroup = {
     { href: "/about", labelKey: "about" },
     { href: "/contact", labelKey: "contactMythosAtlas" },
     { href: "/privacy", labelKey: "privacyPolicy" },
+    { href: "/support", labelKey: "support" },
   ],
 };
