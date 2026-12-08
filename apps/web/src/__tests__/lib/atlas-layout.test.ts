@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { computeAtlasLayout, prettyPantheonName } from "@/lib/atlas-layout";
 import deitiesData from "@/data/deities.json";
 import relationshipsData from "@/data/relationships.json";
+import pantheons from "@/data/pantheons.json";
 
 const build = () => computeAtlasLayout(deitiesData, relationshipsData);
 
@@ -48,5 +49,17 @@ describe("computeAtlasLayout", () => {
   it("prettifies pantheon ids", () => {
     expect(prettyPantheonName("greek-pantheon")).toBe("Greek");
     expect(prettyPantheonName("mesoamerican-pantheon")).toBe("Mesoamerican");
+  });
+
+  it("keeps the diacritic in Diné", () => {
+    expect(prettyPantheonName("dine-pantheon")).toBe("Diné");
+  });
+
+  it("keeps every diacritic the pantheon name carries", () => {
+    for (const p of pantheons as { id: string; name: string }[]) {
+      const lead = p.name.split(" ")[0];
+      if (lead === lead.normalize("NFD").replace(/\p{M}/gu, "")) continue;
+      expect(prettyPantheonName(p.id)).toContain(lead);
+    }
   });
 });
