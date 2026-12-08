@@ -9,6 +9,7 @@
 import { findJourneyForPantheon } from "@/lib/journeys";
 import {
   SUPPORT_LINE,
+  SUPPORT_LINK_TEXT,
   SUPPORT_URL,
   tagEmailUrl,
 } from "@/lib/newsletter-email";
@@ -216,7 +217,7 @@ export function buildWeeklyDigest(
       ? `<p><a href="${escapeHtml(journeyUrl)}">Walk a journey: ${escapeHtml(journey.title)}</a></p>`
       : "",
     '<hr style="border:0;border-top:1px solid #d6d3d1;margin:1.5rem 0">',
-    `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace("support the project here", `<a href="${escapeHtml(supportUrl)}">support the project here</a>`)}</p>`,
+    `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace(SUPPORT_LINK_TEXT, `<a href="${escapeHtml(supportUrl)}">${SUPPORT_LINK_TEXT}</a>`)}</p>`,
     `<p style="font-size:0.8rem;color:#57534e">You get this because you signed up at mythosatlas.com. <a href="${RESEND_UNSUBSCRIBE_PLACEHOLDER}">Unsubscribe</a>.</p>`,
     postalAddress
       ? `<p data-postal-address style="font-size:0.8rem;color:#57534e">${escapeHtml(postalAddress).replace(/\r?\n/g, "<br>")}</p>`

@@ -10,8 +10,9 @@ const SITE_HOST = "mythosatlas.com";
 export const SUPPORT_URL = "https://mythosatlas.com/support";
 
 /** One warm sentence for the digest footer. No guilt, no ask beyond the link. */
-export const SUPPORT_LINE =
-  "If you enjoy the weekly myth and would like to help keep Mythos Atlas going, you can support the project here, and there is no pressure either way.";
+export const SUPPORT_LINK_TEXT = "supporting the project";
+
+export const SUPPORT_LINE = `Enjoying the weekly myth? You can help keep Mythos Atlas going by ${SUPPORT_LINK_TEXT}.`;
 
 /**
  * Adds utm_source=newsletter, utm_medium=email and utm_campaign to a

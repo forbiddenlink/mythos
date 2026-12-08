@@ -239,8 +239,8 @@ describe("buildWeeklyDigest email links and footer", () => {
       h.startsWith("https://mythosatlas.com/support"),
     );
     expect(support).toContain("utm_campaign=digest-");
-    expect(digest?.html).toContain("If you enjoy the weekly myth");
-    expect(digest?.html).toMatch(/>support the project here<\/a>/);
+    expect(digest?.html).toContain("Enjoying the weekly myth?");
+    expect(digest?.html).toMatch(/>supporting the project<\/a>/);
     expect(digest?.text).toContain(SUPPORT_LINE);
     expect(digest?.text).toContain("https://mythosatlas.com/support?");
     expect(digest?.html).not.toContain("—");

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getNewsletterPostalAddress,
   SUPPORT_LINE,
+  SUPPORT_LINK_TEXT,
   tagEmailUrl,
 } from "@/lib/newsletter-email";
 
@@ -59,8 +60,11 @@ describe("getNewsletterPostalAddress", () => {
 });
 
 describe("SUPPORT_LINE", () => {
-  it("is one plain sentence with no em dash", () => {
+  it("is short, has no em dash, and contains the link text", () => {
     expect(SUPPORT_LINE).not.toContain("—");
-    expect(SUPPORT_LINE.match(/[.!?]/g)?.length).toBe(1);
+    expect(SUPPORT_LINE).toBe(
+      "Enjoying the weekly myth? You can help keep Mythos Atlas going by supporting the project.",
+    );
+    expect(SUPPORT_LINE).toContain(SUPPORT_LINK_TEXT);
   });
 });
