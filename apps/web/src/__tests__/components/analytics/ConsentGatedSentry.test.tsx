@@ -53,6 +53,22 @@ describe("Sentry consent lifecycle", () => {
     await waitFor(() => expect(sentry.init).toHaveBeenCalledTimes(2));
   });
 
+  it("drops injected-script events in beforeSend and keeps the rest", async () => {
+    localStorage.setItem("mythos-cookie-consent", "accepted");
+    render(<ConsentGatedSentry />);
+    await waitFor(() => expect(sentry.init).toHaveBeenCalledTimes(1));
+    const { beforeSend } = sentry.init.mock.calls[0][0] as {
+      beforeSend: (e: unknown) => unknown;
+    };
+    const injected = {
+      exception: {
+        values: [{ stacktrace: { frames: [{ filename: "app:///stories" }] } }],
+      },
+    };
+    expect(beforeSend(injected)).toBeNull();
+    expect(beforeSend({ message: "no stack" })).not.toBeNull();
+  });
+
   it("initializes once when multiple consent events arrive during loading", async () => {
     localStorage.setItem("mythos-cookie-consent", "accepted");
     render(<ConsentGatedSentry />);

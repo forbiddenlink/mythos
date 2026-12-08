@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hasAnalyticsConsent, subscribeConsent } from "@/lib/privacy-consent";
+import { isInjectedScriptEvent } from "@/lib/sentry-injected-script";
 import { scrubEvent } from "@/lib/sentry-scrub";
 
 /**
@@ -35,7 +36,10 @@ export function ConsentGatedSentry() {
               process.env.NEXT_PUBLIC_SENTRY_REPLAY_ENABLED === "true";
             Sentry.init({
               dsn,
-              beforeSend: scrubEvent,
+              // Drop events from scripts injected into the page HTML (iOS
+              // in-app browsers, extensions): MYTHOS-18, MYTHOS-19.
+              beforeSend: (event) =>
+                isInjectedScriptEvent(event) ? null : scrubEvent(event),
               beforeSendTransaction: scrubEvent,
               tracesSampleRate:
                 Number.parseFloat(

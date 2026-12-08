@@ -77,12 +77,25 @@ const SIZE_MIN = 0.1;
 const SIZE_MAX = 0.44;
 const RANK_MAX = 14;
 
+/**
+ * Title-casing an id loses diacritics. Ids stay ASCII (slugs and URLs), so
+ * names that carry one are listed here; a test checks this against
+ * pantheons.json. Not imported from there: the file is large and this module
+ * ships to the client.
+ */
+const DIACRITIC_NAMES: Readonly<Record<string, string>> = {
+  "dine-pantheon": "Diné",
+};
+
 export function prettyPantheonName(pantheonId: string): string {
-  return pantheonId
+  return (
+    DIACRITIC_NAMES[pantheonId] ??
+    pantheonId
     .replace(/-pantheon$/, "")
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+    .join(" ")
+  );
 }
 
 type RawDeity = AtlasSourceDeity;
