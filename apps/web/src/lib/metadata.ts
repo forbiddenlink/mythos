@@ -42,10 +42,16 @@ export function figuresNoun(pantheon: {
  */
 export function traditionHubTitle(pantheon: { name: string }): string {
   const short = shortPantheonName(pantheon);
-  // "African Traditions", "Canaanite Pantheon (Ugarit)": no "Mythology" suffix.
-  return /(?:Traditions|\))$/.test(short)
-    ? `${short}: Gods and Myths`
-    : /Pantheon$/.test(pantheon.name)
+  // "African Traditions": no "Mythology" suffix.
+  if (/Traditions$/.test(short)) return `${short}: Gods and Myths`;
+  // "Persian (Iranian) Tradition": searchers type "persian mythology", so the
+  // word goes before the parenthetical (6K impressions, 1 click before this).
+  const qualified = pantheon.name.match(/^(.*?)\s*(\([^)]*\))/);
+  if (qualified) {
+    const base = qualified[1].replace(/\s+(?:Pantheon|Tradition)$/, "");
+    return `${base} Mythology ${qualified[2]}: Gods and Myths`;
+  }
+  return /Pantheon$/.test(pantheon.name)
       ? // "greek pantheon" (138 impressions, 0 clicks) never saw its own words.
         `${short} Mythology: Gods, Pantheon and Myths`
       : `${short} Mythology: Gods and Myths`;
