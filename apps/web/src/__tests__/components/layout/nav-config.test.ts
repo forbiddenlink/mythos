@@ -5,7 +5,7 @@ import es from "../../../../messages/es.json";
 import fr from "../../../../messages/fr.json";
 import {
   MOBILE_MORE_NAV,
-  PRIMARY_DIRECT_LINK,
+  PRIMARY_DIRECT_LINKS,
   PRIMARY_NAV,
 } from "@/components/layout/nav-config";
 import { CONSOLIDATION_REDIRECTS } from "@/lib/route-redirects";
@@ -20,7 +20,7 @@ const locales = { en, es, fr, de } as Record<
 
 const primaryLinks = [
   ...PRIMARY_NAV.flatMap((group) => group.items),
-  PRIMARY_DIRECT_LINK,
+  ...PRIMARY_DIRECT_LINKS,
 ];
 
 describe("primary navigation", () => {
@@ -30,7 +30,12 @@ describe("primary navigation", () => {
       "visualize",
       "learn",
     ]);
-    expect(primaryLinks.length).toBeLessThanOrEqual(16);
+    expect(primaryLinks.length).toBeLessThanOrEqual(17);
+  });
+
+  it("links Support last in the header and the mobile menu", () => {
+    expect(PRIMARY_DIRECT_LINKS.at(-1)?.href).toBe("/support");
+    expect(MOBILE_MORE_NAV.items.at(-1)?.href).toBe("/support");
   });
 
   it("never links a retired route", () => {
@@ -59,7 +64,9 @@ describe("primary navigation", () => {
         }
       }
     }
-    expect(navigation[PRIMARY_DIRECT_LINK.labelKey]).toBeTruthy();
+    for (const link of PRIMARY_DIRECT_LINKS) {
+      expect(navigation[link.labelKey], link.labelKey).toBeTruthy();
+    }
     // The oracle description exists even when the link is hidden.
     expect(navDescriptions.oracle).toBeTruthy();
   });
