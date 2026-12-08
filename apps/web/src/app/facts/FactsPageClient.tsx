@@ -16,6 +16,10 @@ import {
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { useCatalogPagination } from "@/hooks/useCatalogPagination";
+import { catalogPage, type CatalogQuery } from "@/lib/catalog-query";
+import { FACTS_PAGE_SIZE, factsPageHref } from "@/lib/facts-pagination";
 
 export interface FactDeityInfo {
   id: string;
@@ -41,6 +45,8 @@ interface FactsPageClientProps {
   deityLookup?: Record<string, FactDeityInfo>;
   /** Festival honored-deity name → deity page slug, resolved on the server. */
   festivalDeitySlugs?: Record<string, string>;
+  /** The request's query string, so the server renders the requested page. */
+  initialQuery?: CatalogQuery;
 }
 
 /**
@@ -80,6 +86,7 @@ export function FactsPageClient({
   facts,
   deityLookup = {},
   festivalDeitySlugs = {},
+  initialQuery = {},
 }: FactsPageClientProps) {
   const [activeTab, setActiveTab] = useState<"facts" | "calendar">("facts");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -128,6 +135,14 @@ export function FactsPageClient({
     }
     return seededShuffle(result, shuffleKey);
   }, [facts, selectedCategory, searchQuery, shuffleKey]);
+
+  const pagination = useCatalogPagination(
+    filteredFacts,
+    FACTS_PAGE_SIZE,
+    catalogPage(initialQuery),
+  );
+  // A page link is a full navigation, which would drop filters held in state.
+  const isFiltered = Boolean(selectedCategory) || searchQuery.trim() !== "";
 
   const getDeityInfo = useCallback(
     (ids: string[]) =>
@@ -219,7 +234,10 @@ export function FactsPageClient({
           <ChipRow label="Category">
             <FilterChip
               active={selectedCategory === null}
-              onClick={() => setSelectedCategory(null)}
+              onClick={() => {
+                setSelectedCategory(null);
+                pagination.firstPage();
+              }}
               count={facts.length}
             >
               All
@@ -228,11 +246,12 @@ export function FactsPageClient({
               <FilterChip
                 key={category}
                 active={selectedCategory === category}
-                onClick={() =>
+                onClick={() => {
                   setSelectedCategory((curr) =>
                     curr === category ? null : category,
-                  )
-                }
+                  );
+                  pagination.firstPage();
+                }}
                 count={facts.filter((f) => f.category === category).length}
               >
                 {categoryLabels[category] || category}
@@ -246,13 +265,19 @@ export function FactsPageClient({
           label="Search facts by keyword, deity, or topic"
           placeholder="Search facts… (press / to focus)"
           value={searchQuery}
-          onChange={setSearchQuery}
+          onChange={(value) => {
+            setSearchQuery(value);
+            pagination.firstPage();
+          }}
           inputRef={searchInputRef}
         />
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setShuffleKey((k) => k + 1)}
+          onClick={() => {
+            setShuffleKey((k) => k + 1);
+            pagination.firstPage();
+          }}
           title="Shuffle facts display order"
         >
           <Shuffle aria-hidden="true" />
@@ -271,6 +296,7 @@ export function FactsPageClient({
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedCategory(null);
+                  pagination.firstPage();
                 }}
               >
                 Reset filters
@@ -281,7 +307,7 @@ export function FactsPageClient({
           </EmptyResults>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
-            {filteredFacts.map((fact) => {
+            {pagination.paginatedData.map((fact) => {
               const relatedDeities = getDeityInfo(fact.relatedDeities);
               const isCopied = copiedId === fact.id;
               return (
@@ -343,6 +369,7 @@ export function FactsPageClient({
                               <Image
                                 src={deity.imageUrl}
                                 alt=""
+                                loading="lazy"
                                 width={28}
                                 height={28}
                                 className="size-7 rounded-full object-cover object-top"
@@ -359,6 +386,24 @@ export function FactsPageClient({
             })}
           </div>
         )}
+        {pagination.totalPages > 1 ? (
+          <PaginationControls
+            className="mt-10"
+            {...(isFiltered ? {} : { getPageHref: factsPageHref })}
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            hasNextPage={pagination.hasNextPage}
+            hasPreviousPage={pagination.hasPreviousPage}
+            onPageChange={pagination.setPage}
+            onNextPage={pagination.nextPage}
+            onPreviousPage={pagination.previousPage}
+            onFirstPage={pagination.firstPage}
+            onLastPage={pagination.lastPage}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            totalItems={pagination.totalItems}
+          />
+        ) : null}
       </div>
     </Container>
   );
