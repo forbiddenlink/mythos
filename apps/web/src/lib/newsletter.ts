@@ -7,6 +7,8 @@
 import "@/lib/zod-jitless";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { siteConfig } from "@/lib/metadata";
+import { tagEmailUrl } from "@/lib/newsletter-email";
 
 /** The Resend segment the digest is sent to. Not a secret. */
 export const DEFAULT_RESEND_SEGMENT_ID = "ef4d9db5-a6ff-4f30-adf3-be3576e3fe42";
@@ -151,19 +153,71 @@ function isAlreadyExists(error: NonNullable<ResendResult["error"]>): boolean {
 /** Subject line of the confirmation email; exported for tests. */
 export const CONFIRMATION_SUBJECT = "Confirm your Mythos Atlas weekly myth";
 
-function confirmationEmail(confirmUrl: string): { html: string; text: string } {
+/**
+ * Good first stops for a new reader, linked from the confirmation email.
+ * Each `path` must be a real route in src/app (a test checks).
+ */
+export const CONFIRMATION_STARTING_POINTS = [
+  { path: "/stories", label: "Stories", blurb: "read a myth with its sources" },
+  {
+    path: "/journeys",
+    label: "Journeys",
+    blurb: "follow a guided path through one tradition",
+  },
+  {
+    path: "/pantheons",
+    label: "Pantheons",
+    blurb: "see who is who in each tradition",
+  },
+] as const;
+
+const CONFIRMATION_CAMPAIGN = "confirmation";
+
+/** `&` is the only character in our own URLs that needs escaping in an attribute. */
+function escapeAttr(value: string): string {
+  return value.replaceAll("&", "&amp;");
+}
+
+export function confirmationEmail(confirmUrl: string): {
+  html: string;
+  text: string;
+} {
   // confirmUrl is built by the server from a fixed origin and a base64url
-  // token, so it carries no user-supplied markup.
+  // token, so it carries no user-supplied markup. The UTM tag is appended
+  // after the token, which stays first and unchanged.
+  const confirmHref = tagEmailUrl(confirmUrl, CONFIRMATION_CAMPAIGN);
+  const points = CONFIRMATION_STARTING_POINTS.map((point) => ({
+    ...point,
+    href: tagEmailUrl(`${siteConfig.url}${point.path}`, CONFIRMATION_CAMPAIGN),
+  }));
+  const expectation =
+    "Once you confirm, you get one myth once a week, with its sources and a question to think about.";
+  const leave = "Every issue has an unsubscribe link at the bottom.";
+  const ignore =
+    "If this was not you, ignore this email. You will not be subscribed and will not hear from us again.";
   const text = [
     "Someone, hopefully you, asked to receive the Mythos Atlas weekly myth at this address.",
     "",
-    `Confirm the subscription: ${confirmUrl}`,
+    `Confirm the subscription: ${confirmHref}`,
     "",
-    "If this was not you, ignore this email. You will not be subscribed and will not hear from us again.",
+    expectation,
+    "",
+    "While you wait for the first issue, here are three places to start:",
+    ...points.map((p) => `- ${p.label}, ${p.blurb}: ${p.href}`),
+    "",
+    leave,
+    "",
+    ignore,
   ].join("\n");
   const html = `<p>Someone, hopefully you, asked to receive the Mythos Atlas weekly myth at this address.</p>
-<p><a href="${confirmUrl}">Confirm the subscription</a></p>
-<p>If this was not you, ignore this email. You will not be subscribed and will not hear from us again.</p>`;
+<p><a href="${escapeAttr(confirmHref)}">Confirm the subscription</a></p>
+<p>${expectation}</p>
+<p>While you wait for the first issue, here are three places to start:</p>
+<ul>
+${points.map((p) => `<li><a href="${escapeAttr(p.href)}">${p.label}</a>, ${p.blurb}</li>`).join("\n")}
+</ul>
+<p>${leave}</p>
+<p>${ignore}</p>`;
   return { html, text };
 }
 

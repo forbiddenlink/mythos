@@ -9,6 +9,7 @@
 import { randomUUID } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { DEFAULT_RESEND_SEGMENT_ID } from "@/lib/newsletter";
+import { getNewsletterPostalAddress } from "@/lib/newsletter-email";
 import {
   buildWeeklyDigest,
   type DigestJourney,
@@ -125,6 +126,8 @@ export interface RunDigestOptions {
   from: string;
   /** Send the broadcast after creating it. Off unless explicitly enabled. */
   send: boolean;
+  /** Mailing address for the footer; omitted from the email when null. */
+  postalAddress?: string | null;
 }
 
 /**
@@ -136,7 +139,9 @@ export async function runWeeklyDigest(
   options: RunDigestOptions,
 ): Promise<DigestRunResult> {
   const { client, now, send } = options;
-  const digest = buildWeeklyDigest(options.stories, options.journeys, now);
+  const digest = buildWeeklyDigest(options.stories, options.journeys, now, {
+    postalAddress: options.postalAddress,
+  });
   if (!digest) return { status: "no_story" };
 
   const name = digestBroadcastName(digest.weekKey);
@@ -193,7 +198,7 @@ export async function runWeeklyDigest(
 }
 
 /** Reads CRON_SECRET, RESEND_API_KEY, NEWSLETTER_FROM, RESEND_SEGMENT_ID and
- * NEWSLETTER_DIGEST_SEND. */
+ * NEWSLETTER_DIGEST_SEND, NEWSLETTER_POSTAL_ADDRESS. */
 export type DigestEnv = Readonly<Record<string, string | undefined>>;
 
 export interface DigestRequestDeps {
@@ -239,6 +244,7 @@ export async function handleWeeklyDigestRequest(
     segmentId: env.RESEND_SEGMENT_ID?.trim() || DEFAULT_RESEND_SEGMENT_ID,
     from,
     send: env.NEWSLETTER_DIGEST_SEND === "true",
+    postalAddress: getNewsletterPostalAddress(env),
   });
 
   return json(

@@ -7,6 +7,11 @@
  * what a visitor previews is what subscribers get.
  */
 import { findJourneyForPantheon } from "@/lib/journeys";
+import {
+  SUPPORT_LINE,
+  SUPPORT_URL,
+  tagEmailUrl,
+} from "@/lib/newsletter-email";
 import { seededShuffle } from "@/lib/seeded";
 
 export const DIGEST_BASE_URL = "https://mythosatlas.com";
@@ -175,6 +180,7 @@ export function buildWeeklyDigest(
   stories: readonly DigestStory[],
   journeys: readonly DigestJourney[],
   date: Date,
+  options: { postalAddress?: string | null } = {},
 ): WeeklyDigest | null {
   const story = pickStoryOfTheWeek(stories, date);
   if (!story) return null;
@@ -188,8 +194,14 @@ export function buildWeeklyDigest(
   const prompt = reflectionPrompt(story.moralThemes ?? []);
   const storyPath = `/stories/${story.slug}`;
   const journeyPath = journey ? `/journeys/${journey.slug}` : null;
-  const storyUrl = `${DIGEST_BASE_URL}${storyPath}`;
-  const journeyUrl = journeyPath ? `${DIGEST_BASE_URL}${journeyPath}` : null;
+  const campaign = `digest-${isoWeekKey(date)}`;
+  const tag = (url: string) => tagEmailUrl(url, campaign);
+  const storyUrl = tag(`${DIGEST_BASE_URL}${storyPath}`);
+  const journeyUrl = journeyPath
+    ? tag(`${DIGEST_BASE_URL}${journeyPath}`)
+    : null;
+  const supportUrl = tag(SUPPORT_URL);
+  const postalAddress = options.postalAddress?.trim() || null;
   const subject = `The weekly myth: ${story.title}`;
 
   const html = [
@@ -199,12 +211,16 @@ export function buildWeeklyDigest(
     `<p>${escapeHtml(summary)}</p>`,
     `<div style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #b45309">${escapeHtml(excerpt)}<br><span style="font-size:0.85rem;color:#57534e">Retold from: ${escapeHtml(citation)}</span></div>`,
     `<p><strong>To think about:</strong> ${escapeHtml(prompt)}</p>`,
-    `<p><a href="${storyUrl}">Read the full story and its sources</a></p>`,
+    `<p><a href="${escapeHtml(storyUrl)}">Read the full story and its sources</a></p>`,
     journey && journeyUrl
-      ? `<p><a href="${journeyUrl}">Walk a journey: ${escapeHtml(journey.title)}</a></p>`
+      ? `<p><a href="${escapeHtml(journeyUrl)}">Walk a journey: ${escapeHtml(journey.title)}</a></p>`
       : "",
     '<hr style="border:0;border-top:1px solid #d6d3d1;margin:1.5rem 0">',
+    `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace("support the project here", `<a href="${escapeHtml(supportUrl)}">support the project here</a>`)}</p>`,
     `<p style="font-size:0.8rem;color:#57534e">You get this because you signed up at mythosatlas.com. <a href="${RESEND_UNSUBSCRIBE_PLACEHOLDER}">Unsubscribe</a>.</p>`,
+    postalAddress
+      ? `<p data-postal-address style="font-size:0.8rem;color:#57534e">${escapeHtml(postalAddress).replace(/\r?\n/g, "<br>")}</p>`
+      : "",
     "</div>",
   ]
     .filter(Boolean)
@@ -228,7 +244,12 @@ export function buildWeeklyDigest(
       : "",
     "",
     "--",
+    `${SUPPORT_LINE} ${supportUrl}`,
+    "",
     `You get this because you signed up at mythosatlas.com. Unsubscribe: ${RESEND_UNSUBSCRIBE_PLACEHOLDER}`,
+    postalAddress
+      ? `Mailing address: ${postalAddress.replace(/\s*\r?\n\s*/g, ", ")}`
+      : "",
   ]
     .filter((line, i, all) => line !== "" || all[i - 1] !== "")
     .join("\n");

@@ -1,3 +1,4 @@
+import { SUPPORT_LINE } from "@/lib/newsletter-email";
 import { describe, expect, it } from "vitest";
 import {
   RESEND_UNSUBSCRIBE_PLACEHOLDER,
@@ -189,5 +190,77 @@ describe("buildWeeklyDigest retelling", () => {
       "He emerges from the pillar, neither man nor beast.",
     );
     expect(digest?.parts.summary).toBe("A god appears, and acts.");
+  });
+});
+
+describe("buildWeeklyDigest email links and footer", () => {
+  const date = new Date("2026-10-12T08:00:00Z");
+
+  function hrefs(html: string): string[] {
+    return [...html.matchAll(/href="([^"]+)"/g)].map((m) =>
+      m[1].replaceAll("&amp;", "&"),
+    );
+  }
+
+  it("tags every mythosatlas.com link with the issue's campaign", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
+    const site = hrefs(digest?.html ?? "").filter((h) =>
+      h.startsWith("https://mythosatlas.com"),
+    );
+    expect(site.length).toBeGreaterThanOrEqual(3);
+    for (const href of site) {
+      const url = new URL(href);
+      expect(url.searchParams.get("utm_source")).toBe("newsletter");
+      expect(url.searchParams.get("utm_medium")).toBe("email");
+      expect(url.searchParams.get("utm_campaign")).toBe(
+        `digest-${digest?.weekKey}`,
+      );
+    }
+    const textLinks = (digest?.text ?? "").match(/https:\/\/mythosatlas\.com\S*/g) ?? [];
+    expect(textLinks.length).toBe(site.length);
+    for (const link of textLinks) expect(link).toContain("utm_source=newsletter");
+  });
+
+  it("does not tag the Resend unsubscribe placeholder", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
+    expect(digest?.html).toContain('href="{{{RESEND_UNSUBSCRIBE_URL}}}"');
+    expect(digest?.text).toContain("Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}");
+  });
+
+  it("keeps the on-site paths in parts free of UTM parameters", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
+    expect(digest?.parts.storyPath).not.toContain("utm_");
+    expect(digest?.parts.journey?.path).not.toContain("utm_");
+  });
+
+  it("adds a support line linking to /support, tagged, in html and text", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
+    const support = hrefs(digest?.html ?? "").find((h) =>
+      h.startsWith("https://mythosatlas.com/support"),
+    );
+    expect(support).toContain("utm_campaign=digest-");
+    expect(digest?.html).toContain("If you enjoy the weekly myth");
+    expect(digest?.html).toMatch(/>support the project here<\/a>/);
+    expect(digest?.text).toContain(SUPPORT_LINE);
+    expect(digest?.text).toContain("https://mythosatlas.com/support?");
+    expect(digest?.html).not.toContain("—");
+    expect(digest?.text).not.toContain("—");
+  });
+
+  it("omits the postal address block when none is configured", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date);
+    expect(digest?.html).not.toContain("data-postal-address");
+    expect(digest?.text).not.toContain("Mailing address");
+  });
+
+  it("renders an escaped postal address in the footer when configured", () => {
+    const digest = buildWeeklyDigest(STORIES, JOURNEYS, date, {
+      postalAddress: "Example & Co\n1 <Main> St",
+    });
+    expect(digest?.html).toContain(
+      "Example &amp; Co<br>1 &lt;Main&gt; St</p>",
+    );
+    expect(digest?.html).toContain("data-postal-address");
+    expect(digest?.text).toContain("Mailing address: Example & Co, 1 <Main> St");
   });
 });
