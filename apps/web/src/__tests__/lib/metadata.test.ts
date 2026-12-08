@@ -27,8 +27,11 @@ describe("traditionHubTitle", () => {
     ["African Traditions", "African Traditions: Gods and Myths"],
     [
       "Canaanite Pantheon (Ugarit)",
-      "Canaanite Pantheon (Ugarit): Gods and Myths",
+      "Canaanite Mythology (Ugarit): Gods and Myths",
     ],
+    // "persian mythology": 6K impressions, 1 click in 28 days to 2026-12-05.
+    ["Persian (Iranian) Tradition", "Persian Mythology (Iranian): Gods and Myths"],
+    ["Finnish Tradition (Kalevala)", "Finnish Mythology (Kalevala): Gods and Myths"],
   ])("puts the searched phrase in the hub title: %s", (name, expected) => {
     expect(traditionHubTitle({ name })).toBe(expected);
   });
