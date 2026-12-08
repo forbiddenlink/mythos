@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.9](https://github.com/forbiddenlink/mythos/compare/v1.27.8...v1.27.9) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** raise minimatch override floor to 11.0.10 ([#401](https://github.com/forbiddenlink/mythos/issues/401)) ([bdc4986](https://github.com/forbiddenlink/mythos/commit/bdc4986dca3bb2f0bed5972461280667ca7f480f))
+
 ## [1.27.8](https://github.com/forbiddenlink/mythos/compare/v1.27.7...v1.27.8) (2026-12-07)
 
 
