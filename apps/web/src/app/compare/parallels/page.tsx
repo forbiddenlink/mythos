@@ -7,6 +7,7 @@ import { project } from "@/lib/data/project";
 import { CompareNav } from "@/components/compare/CompareNav";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { ParallelsPageClient, type ParallelEdge } from "./ParallelsPageClient";
 
 /** Every cross-pantheon parallel pair, deduplicated, resolved on the server. */
@@ -83,6 +84,14 @@ export default function CrossPantheonParallelsPage() {
           pantheons={project(getPantheons(), ["id", "name", "slug"])}
         />
       </Container>
+      <SourcesAndMethod>
+        <p>
+          Each pair comes from a cross-pantheon parallel recorded on a
+          deity&apos;s catalog entry, listed once even when both entries record
+          it. A parallel marks a shared motif or a documented syncretism, not
+          proof that two figures are the same god.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }
