@@ -6,6 +6,7 @@ import { EntityCard } from "@/components/entities/EntityCard";
 import { Container } from "@/components/layout/container";
 import { NextSteps } from "@/components/layout/NextSteps";
 import { PageHero } from "@/components/layout/page-hero";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import {
   CollectionPageJsonLd,
   FAQJsonLd,
@@ -342,6 +343,14 @@ export default async function GodsOfDomainPage({
           .
         </p>
       </Container>
+      <SourcesAndMethod>
+        <p>
+          A domain gets a page only when several deities in more than one
+          tradition list it in their own catalog entry. Names, descriptions and
+          parallels come from those entries, and nothing on this page is
+          written for it. Each deity&apos;s page lists the sources behind it, where it has them.
+        </p>
+      </SourcesAndMethod>
     </>
   );
 }

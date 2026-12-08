@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AetherMap } from "@/components/atlas/AetherMap";
 import {
   AtlasTraditionGrid,
@@ -5,6 +6,7 @@ import {
 } from "@/components/atlas/AtlasTraditionGrid";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { computeAtlasLayout } from "@/lib/atlas-layout";
 import {
   getDeities,
@@ -106,6 +108,16 @@ export default function AtlasPage() {
         </div>
         <AtlasTraditionGrid traditions={traditions} />
       </Container>
+
+      <SourcesAndMethod size="wide">
+        <p>
+          The stars are the deities in the atlas catalog and the threads are its
+          recorded relationships. Star size follows each entry&apos;s importance
+          rank, an editorial ordering, and position comes from a deterministic
+          layout, so distance on the map is not a historical claim. Relationship
+          evidence appears on the <Link href="/family-tree">family tree</Link>.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }

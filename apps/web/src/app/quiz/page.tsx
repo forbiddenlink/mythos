@@ -7,6 +7,7 @@ import { getMythologyQuizPool } from "@/lib/data/quiz-pool";
 import { AboutThisPage } from "@/components/layout/about-this-page";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { QuizJsonLd } from "@/components/seo/JsonLd";
 import { generateBaseMetadata } from "@/lib/metadata";
 
@@ -143,6 +144,14 @@ export default function QuizPage() {
           <Translated namespace="pages.quiz" k="studySectionDescription" />
         </p>
       </AboutThisPage>
+      <SourcesAndMethod>
+        <p>
+          Questions are built from the atlas catalog: deities, their domains and
+          symbols, recorded relationships, creatures, artifacts and locations.
+          Where an entry cites a source, the quiz shows the first one with the
+          answer, so you can check it on the entry page.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }

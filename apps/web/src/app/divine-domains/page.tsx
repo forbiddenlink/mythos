@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Section, SectionHeading } from "@/components/layout/section";
 import { ItemListJsonLd } from "@/components/seo/JsonLd";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { getDeities, getPantheonShortNames } from "@/lib/data/catalog";
 import { project } from "@/lib/data/project";
 import { getGodsOfDomains, godsOfTitle } from "@/lib/gods-of";
@@ -88,6 +89,14 @@ export default function DivineDomainsPage() {
         )}
       />
       <DomainIndex />
+      <SourcesAndMethod>
+        <p>
+          Domains, descriptions and parallels come from each deity&apos;s own
+          catalog entry. A domain gets its own page only when at least three
+          deities in two or more traditions list it, and nothing here is
+          written for this page alone.
+        </p>
+      </SourcesAndMethod>
     </>
   );
 }

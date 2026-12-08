@@ -4,6 +4,7 @@ import { CompareNav } from "@/components/compare/CompareNav";
 import { AboutThisPage } from "@/components/layout/about-this-page";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import {
   DEITY_LIST_FIELDS,
   getDeities,
@@ -94,6 +95,15 @@ export default function Page() {
           interesting reading begins.
         </p>
       </AboutThisPage>
+      <SourcesAndMethod>
+        <p>
+          The comparison reads each deity&apos;s own catalog entry: its domains,
+          symbols and the cross-pantheon parallels recorded on it. The tool adds
+          no claims of its own, so a parallel is shown only where an entry
+          records one. Parallels reflect shared motifs and historical
+          syncretism, not proof that two figures are the same god.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }

@@ -152,12 +152,12 @@ export function ParallelsPageClient({
         Parallels and universal archetypes reflect cross-cultural motifs and
         historical syncretism rather than genetic identity. See the{" "}
         <Link
-          href="/about"
+          href="/sources"
           className="text-gold-text underline underline-offset-4"
         >
-          About
+          Sources &amp; References
         </Link>{" "}
-        page for our methodology and citation standards.
+        page for the works the atlas draws on.
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import { Translated } from "@/components/i18n/Translated";
 import { CompareNav } from "@/components/compare/CompareNav";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { getPantheons, getStories } from "@/lib/data/catalog";
 import { project } from "@/lib/data/project";
 import { listMythVersionComparisons } from "@/lib/myth-versions";
@@ -106,6 +107,13 @@ export default function Page() {
           </section>
         ) : null}
       </Container>
+      <SourcesAndMethod>
+        <p>
+          Each story is a retelling from the catalog, with its citations on
+          its own page. The version comparisons set the key moments of one
+          myth against each source that tells it, oldest source first.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }

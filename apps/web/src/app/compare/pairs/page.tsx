@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CompareNav } from "@/components/compare/CompareNav";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import { generateBaseMetadata } from "@/lib/metadata";
 import { getDeityComparisons } from "@/lib/comparisons";
 
@@ -124,6 +125,14 @@ export default function ComparisonIndexPage() {
           ))}
         </div>
       </Container>
+      <SourcesAndMethod>
+        <p>
+          A pairing appears only when the catalog justifies it: a
+          cross-tradition parallel recorded on one of the two entries, or a
+          family tie between them. Each comparison page reads both
+          deities&apos; own entries and adds no claims of its own.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }

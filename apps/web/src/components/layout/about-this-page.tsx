@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { Container, type ContainerSize } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 
-interface AboutThisPageProps {
+export interface AboutThisPageProps {
   /** Summary line, e.g. "About this collection". */
   title?: string;
   /** Open by default (the text is in the HTML either way, so it stays indexable). */

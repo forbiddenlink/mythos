@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AboutThisPage } from "@/components/layout/about-this-page";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { SourcesAndMethod } from "@/components/sources/SourcesAndMethod";
 import {
   getDeities,
   getPantheons,
@@ -116,6 +117,15 @@ export default function Page() {
           narrative changed your understanding of the wider family.
         </p>
       </AboutThisPage>
+      <SourcesAndMethod size="wide">
+        <p>
+          Every line in the tree is a relationship recorded in the atlas
+          catalog. Each carries a confidence level and a flag when ancient
+          sources disagree. Where a relationship has passage evidence, the
+          Connection view names the work and the passage. A relationship
+          without evidence is shown on the catalog&apos;s word alone.
+        </p>
+      </SourcesAndMethod>
     </div>
   );
 }
