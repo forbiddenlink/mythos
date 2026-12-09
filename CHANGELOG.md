@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.0](https://github.com/forbiddenlink/mythos/compare/v1.27.9...v1.28.0) (2026-12-08)
+
+
+### Features
+
+* **newsletter:** UTM tags, support line, richer confirmation, postal address ([#408](https://github.com/forbiddenlink/mythos/issues/408)) ([58a2363](https://github.com/forbiddenlink/mythos/commit/58a2363976ce9437a884577a92705cbc21954373))
+* sources note on aggregate pages and paginate /facts ([#409](https://github.com/forbiddenlink/mythos/issues/409)) ([034bc28](https://github.com/forbiddenlink/mythos/commit/034bc28b53b3d92680af43521457ca317c38fa68))
+* support link in nav, issue templates, code of conduct ([#405](https://github.com/forbiddenlink/mythos/issues/405)) ([4ae9f84](https://github.com/forbiddenlink/mythos/commit/4ae9f849998dffc4f0670605de4b10e0aa7e8f3d))
+
+
+### Bug Fixes
+
+* Diné atlas label, CSP and injected-script Sentry noise ([#407](https://github.com/forbiddenlink/mythos/issues/407)) ([cf3003f](https://github.com/forbiddenlink/mythos/commit/cf3003f3720902ce4bdc79bec5592726e3ae3de3))
+* **sentry:** import withSentryConfig from @sentry/nextjs/config ([#417](https://github.com/forbiddenlink/mythos/issues/417)) ([6e3fbf4](https://github.com/forbiddenlink/mythos/commit/6e3fbf4feb6ec682d0d8ce1cefe1e7e436d21c49))
+* **seo:** put "Mythology" in titles of qualified tradition hubs ([#404](https://github.com/forbiddenlink/mythos/issues/404)) ([2b3f710](https://github.com/forbiddenlink/mythos/commit/2b3f710f0b4a225c0bed065235e27e5f7935bc03))
+
 ## [1.27.9](https://github.com/forbiddenlink/mythos/compare/v1.27.8...v1.27.9) (2026-12-08)
 
 
