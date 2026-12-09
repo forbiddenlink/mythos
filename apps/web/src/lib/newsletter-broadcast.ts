@@ -12,6 +12,8 @@ import { DEFAULT_RESEND_SEGMENT_ID } from "@/lib/newsletter";
 import { getNewsletterPostalAddress } from "@/lib/newsletter-email";
 import {
   buildWeeklyDigest,
+  postalAddressHtml,
+  postalAddressText,
   type DigestJourney,
   type DigestStory,
 } from "@/lib/newsletter-digest";
@@ -29,7 +31,7 @@ interface BroadcastListItem {
   status: string;
 }
 
-/** The three Resend broadcast calls this job makes (a subset of the SDK). */
+/** The Resend broadcast calls this job makes (a subset of the SDK). */
 export interface BroadcastClient {
   broadcasts: {
     list(options: {
@@ -47,6 +49,14 @@ export interface BroadcastClient {
       html: string;
       text: string;
     }): Promise<ResendResponse<{ id: string }>>;
+    /** Reads a saved broadcast, so a draft is checked before it is sent. */
+    get(id: string): Promise<
+      ResendResponse<{
+        id: string;
+        html?: string | null;
+        text?: string | null;
+      }>
+    >;
     send(id: string): Promise<ResendResponse<{ id: string }>>;
   };
 }
@@ -57,8 +67,13 @@ export type DigestRunResult =
   | { status: "exists"; id: string; broadcastStatus: string }
   | { status: "drafted"; id: string; name: string }
   | { status: "sent"; id: string; name: string }
-  | { status: "blocked"; reason: "no_postal_address"; id: string; name: string }
-  | { status: "error"; step: "lock" | "list" | "create" | "send" };
+  | {
+      status: "blocked";
+      reason: "no_postal_address" | "stale_draft_footer";
+      id: string;
+      name: string;
+    }
+  | { status: "error"; step: "lock" | "list" | "get" | "create" | "send" };
 
 export function digestBroadcastName(weekKey: string): string {
   return `Weekly myth ${weekKey}`;
@@ -165,6 +180,22 @@ export async function runWeeklyDigest(
           return {
             status: "blocked",
             reason: "no_postal_address",
+            id: existing.id,
+            name,
+          };
+        // A draft saved before the address was added (or changed) still holds
+        // the old footer; Resend sends the saved bodies, not today's render.
+        // Refuse rather than mail it, and never guess when it cannot be read.
+        const saved = await client.broadcasts.get(existing.id);
+        if (saved.error || !saved.data) return { status: "error", step: "get" };
+        const address = options.postalAddress?.trim() ?? "";
+        if (
+          !saved.data.html?.includes(postalAddressHtml(address)) ||
+          !saved.data.text?.includes(postalAddressText(address))
+        )
+          return {
+            status: "blocked",
+            reason: "stale_draft_footer",
             id: existing.id,
             name,
           };
