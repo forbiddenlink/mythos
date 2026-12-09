@@ -226,8 +226,8 @@ export function RelationshipQuizPageClient({
 
   // Shared Results View (from URL params)
   if (isSharedResult) {
-    const score = Number.parseInt(sharedScore);
-    const total = Number.parseInt(sharedTotal);
+    const score = Number.parseInt(sharedScore, 10);
+    const total = Number.parseInt(sharedTotal, 10);
     const diff = sharedDifficulty || "medium";
     const percentage = Math.round((score / total) * 100);
 
@@ -556,7 +556,7 @@ export function RelationshipQuizPageClient({
               </label>
               <Select
                 value={questionCount.toString()}
-                onValueChange={(v) => setQuestionCount(Number.parseInt(v))}
+                onValueChange={(v) => setQuestionCount(Number.parseInt(v, 10))}
               >
                 <SelectTrigger id="question-count-select" className="w-full">
                   <SelectValue placeholder="Select count" />
