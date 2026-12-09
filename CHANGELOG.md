@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.1](https://github.com/forbiddenlink/mythos/compare/v1.28.0...v1.28.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **quiz:** pass radix 10 to Number.parseInt in RelationshipQuizPageClient ([#415](https://github.com/forbiddenlink/mythos/issues/415)) ([41d7812](https://github.com/forbiddenlink/mythos/commit/41d781256e1ad6e1e5fc86a0770e0828e1c5ac3b))
+
 ## [1.28.0](https://github.com/forbiddenlink/mythos/compare/v1.27.9...v1.28.0) (2026-12-08)
 
 
