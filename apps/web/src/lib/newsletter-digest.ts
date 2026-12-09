@@ -73,6 +73,16 @@ export interface WeeklyDigest {
   };
 }
 
+/** The footer address block as it appears in the HTML body. */
+export function postalAddressHtml(address: string): string {
+  return `<p data-postal-address style="font-size:0.8rem;color:#57534e">${escapeHtml(address).replace(/\r?\n/g, "<br>")}</p>`;
+}
+
+/** The footer address line as it appears in the plain-text body. */
+export function postalAddressText(address: string): string {
+  return `Mailing address: ${address.replace(/\s*\r?\n\s*/g, ", ")}`;
+}
+
 /** ISO 8601 week (Monday start) for the UTC calendar date of `date`. */
 export function isoWeek(date: Date): { year: number; week: number } {
   const day = new Date(
@@ -220,7 +230,7 @@ export function buildWeeklyDigest(
     `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace(SUPPORT_LINK_TEXT, `<a href="${escapeHtml(supportUrl)}">${SUPPORT_LINK_TEXT}</a>`)}</p>`,
     `<p style="font-size:0.8rem;color:#57534e">You get this because you signed up at mythosatlas.com. <a href="${RESEND_UNSUBSCRIBE_PLACEHOLDER}">Unsubscribe</a>.</p>`,
     postalAddress
-      ? `<p data-postal-address style="font-size:0.8rem;color:#57534e">${escapeHtml(postalAddress).replace(/\r?\n/g, "<br>")}</p>`
+      ? postalAddressHtml(postalAddress)
       : "",
     "</div>",
   ]
@@ -249,7 +259,7 @@ export function buildWeeklyDigest(
     "",
     `You get this because you signed up at mythosatlas.com. Unsubscribe: ${RESEND_UNSUBSCRIBE_PLACEHOLDER}`,
     postalAddress
-      ? `Mailing address: ${postalAddress.replace(/\s*\r?\n\s*/g, ", ")}`
+      ? postalAddressText(postalAddress)
       : "",
   ]
     .filter((line, i, all) => line !== "" || all[i - 1] !== "")
