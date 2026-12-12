@@ -1,6 +1,6 @@
 {
   "name": "mythos",
-  "version": "1.28.1",
+  "version": "1.28.2",
   "private": true,
   "description": "Mythology & Folklore Encyclopedia - Research-backed interactive database",
   "packageManager": "pnpm@10.34.9",
