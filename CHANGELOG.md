@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.3](https://github.com/forbiddenlink/mythos/compare/v1.28.2...v1.28.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **newsletter:** refuse to send a saved draft whose footer lacks the current address ([#420](https://github.com/forbiddenlink/mythos/issues/420)) ([04862e2](https://github.com/forbiddenlink/mythos/commit/04862e28840d997ce781669ce7166a71e5a81265))
+
 ## [1.28.2](https://github.com/forbiddenlink/mythos/compare/v1.28.1...v1.28.2) (2026-12-12)
 
 
