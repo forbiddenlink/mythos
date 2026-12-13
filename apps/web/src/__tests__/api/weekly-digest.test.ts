@@ -7,7 +7,7 @@ import {
   type DigestLock,
 } from "@/lib/newsletter-broadcast";
 import { DEFAULT_RESEND_SEGMENT_ID } from "@/lib/newsletter";
-import type { DigestStory } from "@/lib/newsletter-digest";
+import { buildWeeklyDigest, type DigestStory } from "@/lib/newsletter-digest";
 
 const NOW = new Date("2026-10-12T13:00:00Z"); // 2026-W42
 const NAME = "Weekly myth 2026-W42";
@@ -33,8 +33,16 @@ const ENV: DigestEnv = {
   NEWSLETTER_POSTAL_ADDRESS: ADDRESS,
 };
 
+/** The bodies a draft saved by an earlier run would hold, for a given address. */
+function savedBodies(postalAddress: string | null) {
+  const digest = buildWeeklyDigest(STORIES, [], NOW, { postalAddress });
+  if (!digest) throw new Error("fixture story must be eligible");
+  return { html: digest.html, text: digest.text };
+}
+
 function fakeClient(
   existing: Array<{ id: string; name: string; status: string }> = [],
+  saved: { html: string; text: string } = savedBodies(ADDRESS),
 ) {
   const client = {
     broadcasts: {
@@ -44,6 +52,10 @@ function fakeClient(
       })),
       create: vi.fn(async (_payload: Record<string, unknown>) => ({
         data: { id: "bc_new" },
+        error: null,
+      })),
+      get: vi.fn(async (id: string) => ({
+        data: { id, ...saved },
         error: null,
       })),
       send: vi.fn(async (id: string) => ({ data: { id }, error: null })),
@@ -292,6 +304,95 @@ describe("weekly digest run", () => {
     });
     expect(result).toMatchObject({ status: "sent", id: "bc_draft" });
     expect(on.broadcasts.create).not.toHaveBeenCalled();
+  });
+
+  describe("an existing draft is checked against the current footer before sending", () => {
+    const drafts = [{ id: "bc_draft", name: NAME, status: "draft" }];
+    const run = (client: BroadcastClient, postalAddress = ADDRESS) =>
+      runWeeklyDigest({
+        client,
+        lock: fakeLock(),
+        stories: STORIES,
+        journeys: [],
+        now: NOW,
+        segmentId: "seg",
+        from: "a@b.co",
+        send: true,
+        postalAddress,
+      });
+
+    it("refuses a draft rendered before the address was added", async () => {
+      const client = fakeClient(drafts, savedBodies(null));
+      const result = await run(client);
+      expect(result).toEqual({
+        status: "blocked",
+        reason: "stale_draft_footer",
+        id: "bc_draft",
+        name: NAME,
+      });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+      expect(client.broadcasts.create).not.toHaveBeenCalled();
+    });
+
+    it("refuses a draft that carries a different, older address", async () => {
+      const client = fakeClient(drafts, savedBodies("1 Old Rd, Elsewhere"));
+      const result = await run(client);
+      expect(result).toMatchObject({ status: "blocked", reason: "stale_draft_footer" });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    });
+
+    it("refuses when only the plain-text body lacks the address", async () => {
+      const current = savedBodies(ADDRESS);
+      const client = fakeClient(drafts, {
+        html: current.html,
+        text: savedBodies(null).text,
+      });
+      expect(await run(client)).toMatchObject({ reason: "stale_draft_footer" });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    });
+
+    it("refuses when only the HTML body lacks the address", async () => {
+      const current = savedBodies(ADDRESS);
+      const client = fakeClient(drafts, {
+        html: savedBodies(null).html,
+        text: current.text,
+      });
+      expect(await run(client)).toMatchObject({ reason: "stale_draft_footer" });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    });
+
+    it("does not send when the saved draft cannot be read", async () => {
+      const client = fakeClient(drafts);
+      client.broadcasts.get.mockResolvedValueOnce({
+        data: null,
+        error: { message: "boom" },
+      } as never);
+      expect(await run(client)).toEqual({ status: "error", step: "get" });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    });
+
+    it("sends a draft whose bodies carry the current address", async () => {
+      const client = fakeClient(drafts);
+      expect(await run(client)).toMatchObject({ status: "sent", id: "bc_draft" });
+      expect(client.broadcasts.send).toHaveBeenCalledWith("bc_draft");
+    });
+
+    it("never needs the saved draft when it only drafts", async () => {
+      const client = fakeClient(drafts, savedBodies(null));
+      const result = await runWeeklyDigest({
+        client,
+        lock: fakeLock(),
+        stories: STORIES,
+        journeys: [],
+        now: NOW,
+        segmentId: "seg",
+        from: "a@b.co",
+        send: false,
+        postalAddress: ADDRESS,
+      });
+      expect(result).toMatchObject({ status: "exists" });
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    });
   });
 
   it("pages through the broadcast list before deciding the week is new", async () => {
