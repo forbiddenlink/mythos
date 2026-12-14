@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.0](https://github.com/forbiddenlink/mythos/compare/v1.28.3...v1.29.0) (2026-12-14)
+
+
+### Features
+
+* **content:** add ten sourced Roman goddesses ([#430](https://github.com/forbiddenlink/mythos/issues/430)) ([25c2580](https://github.com/forbiddenlink/mythos/commit/25c2580728c6ae90a2915c9bf0487cfd84b1d3a1))
+* **guides:** add gods vs Titans answer guide ([#426](https://github.com/forbiddenlink/mythos/issues/426)) ([bc21efc](https://github.com/forbiddenlink/mythos/commit/bc21efc340e49f383af13aabb4ff46b0bcf41589))
+* **guides:** make the Greek and Roman gods chart printable ([#428](https://github.com/forbiddenlink/mythos/issues/428)) ([9f6866f](https://github.com/forbiddenlink/mythos/commit/9f6866f221401f245f93dbcbdaaee4d1183c3a2e))
+* **newsletter:** give the weekly digest a retelling, a source note and a class prompt ([#429](https://github.com/forbiddenlink/mythos/issues/429)) ([55d8a18](https://github.com/forbiddenlink/mythos/commit/55d8a1875a7e6b1f40d59ea328fcc92c5e9236e9))
+* **teachers:** add Egyptian gods and the afterlife classroom unit ([#425](https://github.com/forbiddenlink/mythos/issues/425)) ([47a9170](https://github.com/forbiddenlink/mythos/commit/47a9170ee6e0019706f43da7879a0b8487e41db5))
+
+
+### Bug Fixes
+
+* **mentions:** stop shared deity names from overwriting id lookups ([#424](https://github.com/forbiddenlink/mythos/issues/424)) ([7d114bf](https://github.com/forbiddenlink/mythos/commit/7d114bfe93719157f362ca524c75edbb8daed3e5))
+* **newsletter:** tell new sign-ups which email to look for ([#427](https://github.com/forbiddenlink/mythos/issues/427)) ([0c289c9](https://github.com/forbiddenlink/mythos/commit/0c289c956ea8ee3d8f3218d6ec8a062bc6ac50b9))
+
 ## [1.28.3](https://github.com/forbiddenlink/mythos/compare/v1.28.2...v1.28.3) (2026-12-13)
 
 
