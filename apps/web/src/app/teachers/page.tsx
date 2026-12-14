@@ -43,6 +43,11 @@ const TOOLS = [
     body: "A printable classroom unit with learning goals, a comparison table, two short readings, ten questions and an answer key. Free, with no sign-up.",
   },
   {
+    title: "Egyptian gods and the afterlife unit",
+    href: "/teachers/egyptian-gods-afterlife",
+    body: "A printable 45-minute lesson on Osiris, Isis and the weighing of the heart, with a source-detective activity, two short readings, ten questions and an answer key. Free, with no sign-up.",
+  },
+  {
     title: "Quizzes",
     href: "/quiz",
     body: "Multiple-choice rounds on figures, symbols and domains. Wrong answers name the right one, and students can add the figures they missed to a review deck.",
