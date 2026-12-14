@@ -66,4 +66,27 @@ describe("goddess hubs", () => {
   it("has no hub for a tradition under the threshold", () => {
     expect(getGoddessHub("dine")).toBeNull();
   });
+
+  it("lists the Roman goddesses most prominent first, with an intro", () => {
+    const roman = getGoddessHub("roman");
+    expect(roman?.intro).toBeTruthy();
+    const ids = roman?.goddesses.map((g) => g.id) ?? [];
+    expect(ids.slice(0, 3)).toEqual(["juno", "venus", "minerva"]);
+    for (const id of [
+      "fortuna",
+      "magna-mater",
+      "bellona",
+      "bona-dea",
+      "flora",
+      "victoria",
+      "pomona",
+      "juturna",
+      "carmenta",
+      "egeria",
+    ]) {
+      expect(ids, id).toContain(id);
+    }
+    const ranks = roman?.goddesses.map((g) => g.importanceRank ?? 99) ?? [];
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+  });
 });

@@ -63,7 +63,7 @@ export default async function PantheonGoddessesPage({
   const hub = getGoddessHub(slug);
   if (!hub) notFound();
 
-  const { tradition, goddesses } = hub;
+  const { tradition, goddesses, intro } = hub;
   const url = `/pantheons/${tradition.slug}/goddesses`;
   const title = `${tradition.shortName} Goddesses`;
   const lede = `${goddesses.length} goddesses of the ${tradition.name} in the atlas, with the domains each entry lists, most prominent first.`;
@@ -93,6 +93,11 @@ export default async function PantheonGoddessesPage({
         description={lede}
       />
       <Container className="pt-6 pb-16 md:pt-8">
+        {intro ? (
+          <p className="mb-8 max-w-reading type-lede text-muted-foreground">
+            {intro}
+          </p>
+        ) : null}
         <EntityGrid as="ul" aspect="portrait">
           {goddesses.map((goddess, index) => (
             <li key={goddess.id}>

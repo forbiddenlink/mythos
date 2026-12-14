@@ -112,7 +112,8 @@ describe("godsOfNextSteps", () => {
     const reasons = pages.flatMap((page) =>
       godsOfNextSteps(page).myths.map((link) => link.meta),
     );
-    expect(reasons).toContain("Features Huitzilopochtli and Coyolxauhqui");
+    // Any two-figure line proves the rule; this pair leads a "gods of" list.
+    expect(reasons).toContain("Features Hephaestus and Prometheus");
   });
 
   it("claims a myth features a deity only when the story records it", () => {

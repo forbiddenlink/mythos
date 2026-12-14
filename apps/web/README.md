@@ -4,14 +4,14 @@
 
 ## Overview
 
-Web frontend for Mythos Atlas, an interactive encyclopedia of ancient mythology featuring **26 pantheons** (plus a regional collection), **360 deities**, **37 heroes**, **162 stories**, **103 creatures**, **76 artifacts**, and **184 mythological locations** — plus quizzes, interactive family trees, branching stories, and spaced-repetition review.
+Web frontend for Mythos Atlas, an interactive encyclopedia of ancient mythology featuring **26 pantheons** (plus a regional collection), **370 deities**, **37 heroes**, **162 stories**, **103 creatures**, **76 artifacts**, and **184 mythological locations** — plus quizzes, interactive family trees, branching stories, and spaced-repetition review.
 
 Built by Elizabeth Stein using Next.js 16, React 19, TypeScript 6, and modern web technologies.
 
 ## Features
 
 - 🏛️ **26 Pantheons** — Greek, Norse, Egyptian, Roman, Hindu, Japanese, Celtic, Aztec, Chinese, Mesopotamian, Yoruba, Akan, Polynesian, Mesoamerican, Slavic, Haudenosaunee, Tlingit & Haida, Hittite, Canaanite, Inuit, Aboriginal Australian, Diné, Inca & Andean, Persian, Finnish, Korean
-- 👑 **360 Deity Profiles** — Filterable by gender, domain, and pantheon with smart sorting
+- 👑 **370 Deity Profiles** — Filterable by gender, domain, and pantheon with smart sorting
 - 📖 **162 Epic Stories** — Including interactive branching narratives (choose-your-own-adventure)
 - 🐉 **103 Creatures** — Mythological beasts with detailed profiles
 - ⚔️ **76 Artifacts** — Legendary items with interactive 3D viewer (React Three Fiber)
@@ -112,7 +112,7 @@ src/
 │   └── ...               # audio, i18n, museum, oracle, pwa, seo, etc.
 ├── data/                 # JSON data files
 │   ├── pantheons.json    # 26 pantheons + 1 regional collection
-│   ├── deities.json      # 360 deities
+│   ├── deities.json      # 370 deities
 │   ├── heroes.json       # 37 heroes
 │   ├── stories.json      # 162 stories
 │   ├── creatures.json    # 103 creatures

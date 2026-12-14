@@ -145,6 +145,20 @@ describe("relationships", () => {
     // Figures for which the sources give no relationship to another deity in
     // this catalog. Adding kin for them would be invention, not coverage.
     const noAttestedKin = new Set([
+      // Roman goddesses whose sources name no kin that has an entry here:
+      // Magna Mater, Bellona and Bona Dea (no kin in the cited passages),
+      // Victoria (a personification), Pomona (Vertumnus has no entry) and
+      // Carmenta (her son Evander has none). Juturna's link to Jupiter in
+      // Aeneid 12 is a coerced encounter, not a relationship type this graph
+      // has; Fortuna's Praeneste cult as Jupiter's nurse is not kinship.
+      "magna-mater",
+      "bellona",
+      "bona-dea",
+      "victoria",
+      "pomona",
+      "carmenta",
+      "juturna",
+      "fortuna",
       "cernunnos",
       "guan-yu",
       "ori",
