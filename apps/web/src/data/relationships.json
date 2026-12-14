@@ -3630,5 +3630,37 @@
     "confidenceLevel": "medium",
     "isDisputed": true,
     "description": "Homer calls Aphrodite the daughter of Zeus and Dione (Iliad 5.370–371); Hesiod instead has her born from the foam around Uranus's severed members (Theogony 188–206)."
+  },
+  {
+    "id": "roman-juturna-jupiter",
+    "fromDeityId": "juturna",
+    "toDeityId": "jupiter",
+    "relationshipType": "lover_of",
+    "confidenceLevel": "medium",
+    "description": "Juno tells Juturna in Virgil's Aeneid (Book 12) that Jupiter took her virginity and, in return, gave her honor over the lakes and rivers. Ovid's Fasti (Book 2) has Jupiter pursue her in a separate story."
+  },
+  {
+    "id": "roman-flora-juno",
+    "fromDeityId": "flora",
+    "toDeityId": "juno",
+    "relationshipType": "ally_of",
+    "confidenceLevel": "medium",
+    "description": "In Ovid's Fasti (Book 5), Flora gives Juno a flower that lets her conceive Mars without Jupiter."
+  },
+  {
+    "id": "roman-egeria-diana",
+    "fromDeityId": "egeria",
+    "toDeityId": "diana",
+    "relationshipType": "ally_of",
+    "confidenceLevel": "medium",
+    "description": "In Ovid's Metamorphoses (Book 15), Diana pities the grieving Egeria at Aricia and turns her into a spring."
+  },
+  {
+    "id": "roman-fortuna-jupiter",
+    "fromDeityId": "fortuna",
+    "toDeityId": "jupiter",
+    "relationshipType": "ally_of",
+    "confidenceLevel": "low",
+    "description": "Cicero (De Divinatione 2.85) reports that at Praeneste Fortuna was worshipped as the nurse of the infants Jupiter and Juno. This is a local cult tradition, not a general Roman myth."
   }
 ]

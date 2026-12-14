@@ -2899,6 +2899,538 @@
     }
   },
   {
+    "id": "fortuna",
+    "pantheonId": "roman-pantheon",
+    "name": "Fortuna",
+    "slug": "fortuna",
+    "alternateNames": [
+      "Fors Fortuna",
+      "Fortuna Primigenia"
+    ],
+    "gender": "female",
+    "domain": [
+      "fortune",
+      "fate",
+      "prosperity"
+    ],
+    "symbols": [
+      "rudder",
+      "cornucopia",
+      "wheel (chiefly in later imagery)"
+    ],
+    "description": "Goddess of fortune and chance, honored in Rome and at her oracle at Praeneste. Ovid ties her to King Servius Tullius, and her summer festival on the Tiber drew crowds of ordinary Romans.",
+    "originStory": "Roman writers tell no single birth story for Fortuna. Cicero reports a Praeneste tradition that she was worshipped there as the nurse of the infant Jupiter and Juno, and Ovid links her to Servius Tullius, a king said to have risen from low birth.",
+    "detailedBio": "## Fortuna, the unpredictable power\n\nFortuna is the Roman name for chance, luck and the turn of events, and she had many cults rather than one. Roman writers worship her under titles such as **Fors Fortuna** (luck of the moment) and **Fortuna Primigenia** (the first-born, the title used at Praeneste).\n\n### Servius Tullius and the Tiber festival\n\nOvid ties Fortuna closely to the sixth king of Rome, Servius Tullius, whom Roman tradition remembered as a man of humble origin who became king, and he credits the king with her temples near the Tiber. On 24 June, Ovid says, the festival of Fors Fortuna was one of the cheerful holidays of the year: Romans went to her shrine by river, many of them by boat, and made a holiday of it.\n\n### The oracle at Praeneste\n\nThe grandest cult of Fortuna was at Praeneste, east of Rome. Cicero describes a sanctuary there where Fortuna was worshipped as the nurse of the infants Jupiter and Juno, and where lots (sortes) were drawn to answer questions. Cicero himself treats the lot oracle with scepticism, which is useful evidence for how an educated Roman saw such cults.\n\n### Later images\n\nThe rudder and the cornucopia are her standard emblems on Roman coins and statues, steering events and handing out abundance. The turning wheel is more a feature of later imagery than of the early cult.",
+    "importanceRank": 5,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "fɔːrˈtjuːnə",
+      "phonetic": "for-TOO-nuh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 6: the poet describes Fortuna's connection with King Servius Tullius and her festival of Fors Fortuna on 24 June, which many Romans reached by boat on the Tiber.]",
+        "source": "Ovid, Fasti, Book 6 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 6",
+        "date": "c. 8-17 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Cicero, De Divinatione 2.85-87: at Praeneste Fortuna was worshipped as nurse of the infants Jupiter and Juno, and oracle lots were drawn there; Cicero doubts the lots.]",
+        "source": "Cicero, De Divinatione 2.85-87 (editorial paraphrase, not a direct quotation)",
+        "date": "44 BCE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Temples near the Tiber attributed to Servius Tullius (Ovid, Fasti 6)",
+        "Sanctuary of Fortuna Primigenia at Praeneste, with an oracle of lots (Cicero, De Divinatione 2)"
+      ],
+      "festivals": [
+        "Fors Fortuna (24 June)"
+      ],
+      "practices": "On 24 June Romans went to the shrines of Fors Fortuna along the Tiber, many of them by boat, in a holiday mood. At Praeneste, questioners drew lots (sortes) for answers, a practice Cicero treats with open scepticism."
+    }
+  },
+  {
+    "id": "magna-mater",
+    "pantheonId": "roman-pantheon",
+    "name": "Magna Mater",
+    "slug": "magna-mater",
+    "alternateNames": [
+      "Cybele",
+      "Mater Magna",
+      "Great Mother of the Gods"
+    ],
+    "gender": "female",
+    "domain": [
+      "motherhood",
+      "protection",
+      "fertility"
+    ],
+    "symbols": [
+      "turreted (mural) crown",
+      "lions",
+      "sacred stone"
+    ],
+    "description": "The Great Mother, brought to Rome from Phrygia in 204 BCE during the war with Hannibal. Her sacred stone came from Pessinus, and her April games, the Megalesia, became a fixture of the Roman year.",
+    "originStory": "Livy reports that in 204 BCE, with Hannibal still in Italy, the Sibylline Books were read as advising Rome to bring the Idaean Mother from Pessinus. The Senate sent envoys, the stone was brought by ship, and Publius Cornelius Scipio Nasica was chosen as the best man in the city to receive her.",
+    "detailedBio": "## The Great Mother comes to Rome\n\nThe **Magna Mater** (Great Mother) is the Phrygian goddess known to the Greeks as Cybele. She is unusual among Roman deities because her cult was officially imported, with a date, a reason and the names of the men involved.\n\n### The arrival of 204 BCE\n\nLivy tells the story in Book 29. In the later years of the war with Hannibal, an oracle in the Sibylline Books was understood to say that a foreign enemy could be driven from Italy if the Idaean Mother were brought to Rome. The Senate sent envoys, the goddess arrived in the form of a stone from Pessinus in Phrygia, and the Senate picked Publius Cornelius Scipio Nasica, a young man judged the best in the city, to meet her at Ostia. Until her temple on the Palatine was ready, Livy says, the stone was kept in the temple of Victoria on the same hill.\n\n### Megalesia and the Galli\n\nOvid explains the Megalesia, her April games, in Book 4 of the Fasti. He describes her turreted crown and her chariot drawn by lions, and he also speaks of her attendants the Galli. Her priesthood was foreign in origin and distinct from the regular Roman priestly colleges.\n\n### Virgil and the ships\n\nIn Book 9 of the Aeneid, the pine used for the Trojan fleet comes from a grove on Mount Ida sacred to the Great Mother. When Turnus tries to burn the ships, she appeals to Jupiter to save them, and the ships are changed into sea nymphs. Virgil thereby makes the Mother of the Gods a protector of the Trojan line from which Rome claims descent.",
+    "importanceRank": 5,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "ˈmæɡnə ˈmeɪtər",
+      "phonetic": "MAG-nuh MAY-ter"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Livy 29.10-14: on the advice of the Sibylline Books, Rome brought the Idaean Mother from Pessinus in 204 BCE, and Publius Cornelius Scipio Nasica was chosen to receive her.]",
+        "source": "Livy, Ab Urbe Condita, Book 29 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "ab-urbe-condita",
+        "locator": "Book 29",
+        "date": "c. 27 BCE onward"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 4: the poet explains the Megalesia, the goddess's turreted crown and her lion-drawn chariot.]",
+        "source": "Ovid, Fasti, Book 4 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 4",
+        "date": "c. 8-17 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Virgil, Aeneid 9: the Berecyntian Mother appeals to Jupiter on behalf of the Trojan ships, which are turned into sea nymphs.]",
+        "source": "Virgil, Aeneid, Book IX (editorial paraphrase, not a direct quotation)",
+        "sourceId": "aeneid",
+        "locator": "Book IX",
+        "date": "c. 19 BCE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Temple of the Magna Mater on the Palatine (the stone first lodged in the temple of Victoria, per Livy 29.14)"
+      ],
+      "festivals": [
+        "Megalesia (April games)"
+      ],
+      "practices": "Her cult centered on a sacred stone and was served by Galli, priests who were not Roman citizens. The Megalesia in April combined processions with theater and games."
+    }
+  },
+  {
+    "id": "bellona",
+    "pantheonId": "roman-pantheon",
+    "name": "Bellona",
+    "slug": "bellona",
+    "alternateNames": [],
+    "gender": "female",
+    "domain": [
+      "war"
+    ],
+    "symbols": [
+      "scourge",
+      "spear",
+      "temple column of war"
+    ],
+    "description": "Roman goddess of war. Virgil shows her on the shield of Aeneas following Discord with a bloody scourge, and her temple in the Campus Martius was a meeting place of the Senate.",
+    "originStory": "Livy says the consul Appius Claudius Caecus vowed a temple to Bellona during a battle in Etruria in 296 BCE. This is the earliest dated fact about the goddess in the sources used here.",
+    "detailedBio": "## Bellona, the goddess of war\n\nBellona is the Roman personification of war (Latin *bellum*). Roman writers give her no myth of birth or family, so most of what is sure about her comes from her cult and from poetry.\n\n### The temple in the Campus Martius\n\nLivy says the temple of Bellona was vowed by the consul Appius Claudius Caecus in 296 BCE, in the middle of a hard battle in Etruria. It stood in the Campus Martius, outside the sacred boundary of the city. Livy shows the Senate meeting there, for example to hear a general who was asking for a triumph. Ovid notes in the Fasti that her temple day falls in early June.\n\n### The column of war\n\nBefore the temple stood a small column. When Rome declared war on a distant enemy, a priest called a **fetial** hurled a spear over it into a patch of ground treated as enemy territory.\n\n### Virgil's shield\n\nOn the shield of Aeneas in Book 8 of the Aeneid, Virgil places Discord in a torn cloak, walking with joy among the battle lines, and Bellona behind her with a bloody scourge. Virgil does not tell a story about Bellona; he uses her as a figure for the violence of war.",
+    "importanceRank": 6,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "bɛˈloʊnə",
+      "phonetic": "beh-LOH-nuh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Livy 10.19 and 28.38: the consul Appius Claudius Caecus vowed a temple to Bellona during a battle in 296 BCE, and the Senate later met at the temple to hear a general.]",
+        "source": "Livy, Ab Urbe Condita, Books 10 and 28 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "ab-urbe-condita",
+        "locator": "Book 10; Book 28",
+        "date": "c. 27 BCE onward"
+      },
+      {
+        "text": "[Editorial paraphrase of Virgil, Aeneid 8: on the shield of Aeneas, Discord walks in a torn cloak with Bellona behind her carrying a bloody scourge.]",
+        "source": "Virgil, Aeneid, Book VIII (editorial paraphrase, not a direct quotation)",
+        "sourceId": "aeneid",
+        "locator": "Book VIII",
+        "date": "c. 19 BCE"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 6: the poet notes the day on which Bellona's temple was marked in the Roman calendar.]",
+        "source": "Ovid, Fasti, Book 6 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 6",
+        "date": "c. 8-17 CE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Temple of Bellona in the Campus Martius, outside the sacred city boundary (vowed 296 BCE)"
+      ],
+      "festivals": [
+        "Temple day in early June (Ovid, Fasti 6)"
+      ],
+      "practices": "The Senate met at her temple on occasion, as when a general asked for a triumph. A column before the temple marked the ground over which a fetial priest threw a spear to declare war."
+    }
+  },
+  {
+    "id": "bona-dea",
+    "pantheonId": "roman-pantheon",
+    "name": "Bona Dea",
+    "slug": "bona-dea",
+    "alternateNames": [
+      "The Good Goddess",
+      "Fauna"
+    ],
+    "gender": "female",
+    "domain": [
+      "fertility",
+      "healing",
+      "women"
+    ],
+    "symbols": [
+      "healing herbs",
+      "snake"
+    ],
+    "description": "The Good Goddess, whose rites were run by women and closed to men. Her best known rite, held in the house of a high magistrate, was famously breached in 62 BCE when Publius Clodius slipped in disguised as a woman.",
+    "originStory": "Roman writers disagreed on who she was. Macrobius reports that some identified her with Fauna, and he lists other identifications as well.",
+    "detailedBio": "## Bona Dea, the Good Goddess\n\nBona Dea means 'the Good Goddess'. It is a cult title, not a personal name, and the sources disagree about who she was. Macrobius, writing in the late fourth or early fifth century CE, records the opinion that she is **Fauna**, and he also reports other identifications.\n\n### Two sets of rites\n\nAccording to Ovid, one yearly festival marked the founding day of her temple at the foot of the Aventine on 1 May. The better known rite took place in the night of early December in the house of a high magistrate, run by his wife and the Vestal Virgins, with men excluded and even images of male figures covered.\n\n### The scandal of 62 BCE\n\nThe December rite is famous because of the scandal of 62 BCE. Plutarch tells how Publius Clodius, disguised as a woman, entered the house of Julius Caesar, who was then praetor, during the rite. He was found out, and Caesar divorced his wife Pompeia. Cicero's letters and speeches show that the affair became a political fight that ran for years. For historians, the story shows that Romans took women's religion very seriously.\n\n### Healing\n\nMacrobius says the temple of Bona Dea kept herbs of every kind, as well as tame snakes, and that the goddess was associated with healing. Her name and her women's rites also link her to fertility.",
+    "importanceRank": 6,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "ˈboʊnə ˈdiːə",
+      "phonetic": "BOH-nuh DEE-uh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Plutarch, Life of Caesar 9-10: Publius Clodius, disguised as a woman, entered the house of Caesar during the rites of the Bona Dea in 62 BCE, was discovered, and Caesar divorced his wife.]",
+        "source": "Plutarch, Life of Caesar 9-10 (editorial paraphrase, not a direct quotation)",
+        "date": "c. 100-120 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 5: the poet describes the temple of Bona Dea at the foot of the Aventine and its day on 1 May.]",
+        "source": "Ovid, Fasti, Book 5 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 5",
+        "date": "c. 8-17 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Macrobius, Saturnalia 1.12: some identify Bona Dea with Fauna, and the temple is said to hold healing herbs and tame snakes.]",
+        "source": "Macrobius, Saturnalia 1.12 (editorial paraphrase, not a direct quotation)",
+        "date": "c. 430 CE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Temple of Bona Dea at the foot of the Aventine (Ovid, Fasti 5)"
+      ],
+      "festivals": [
+        "Temple day (1 May)",
+        "Night rites in a magistrate's house (early December)"
+      ],
+      "practices": "Her December rite was led by the wife of a senior magistrate with the Vestal Virgins present and no men in the house. Her temple was a place for herbs and healing, according to Macrobius."
+    }
+  },
+  {
+    "id": "flora",
+    "pantheonId": "roman-pantheon",
+    "name": "Flora",
+    "slug": "flora",
+    "alternateNames": [
+      "Chloris (her Greek name, per Ovid)"
+    ],
+    "gender": "female",
+    "domain": [
+      "flowers",
+      "spring",
+      "fertility"
+    ],
+    "symbols": [
+      "flowers",
+      "garland"
+    ],
+    "description": "Roman goddess of flowers and the spring season, honored at the Floralia from late April. Ovid tells how she was the nymph Chloris, wed to the west wind Zephyrus, and how she gave Juno the flower that let her conceive Mars.",
+    "originStory": "In Ovid's Fasti, Flora tells the poet that she was once the nymph Chloris, whom the wind Zephyrus seized and then married, giving her dominion over flowers as his bridal gift.",
+    "detailedBio": "## Flora, goddess of flowers\n\nFlora is the Roman goddess of blossom and the season when plants bloom. Her festival, the **Floralia**, began at the end of April and ran into May.\n\n### Chloris and Zephyrus\n\nIn Book 5 of the Fasti, Ovid lets Flora speak for herself. She says that she was once the nymph **Chloris**, a Greek name that Latin speakers change to Flora. The west wind Zephyrus seized her, then made her his wife and gave her the garden of the flowers as her realm.\n\n### The flower for Juno\n\nOvid also gives a second story. Juno was angry that Jupiter had produced Minerva alone, and she wanted a child of her own without a husband. Flora gave her a flower, and when Juno touched it, she conceived **Mars**. The story gives Mars a place in Roman myth without a father and ties Flora to the birth of the god of war.\n\n### The Floralia\n\nOvid explains the Floralia as a festival of flowers and cheerful license, and Roman writers note its lively, informal tone. For a goddess of plants, the festival meant garlands, color and a break from the stricter ceremonies of other months.",
+    "importanceRank": 6,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "ˈflɔːrə",
+      "phonetic": "FLOR-uh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 5: Flora says she was the nymph Chloris, carried off by Zephyrus, who made her his wife and gave her dominion over flowers.]",
+        "source": "Ovid, Fasti, Book 5 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 5",
+        "date": "c. 8-17 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 5: Flora gives Juno a flower with which Juno conceives Mars without Jupiter.]",
+        "source": "Ovid, Fasti, Book 5 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 5",
+        "date": "c. 8-17 CE"
+      }
+    ],
+    "worship": {
+      "temples": [],
+      "festivals": [
+        "Floralia (from the end of April into early May)"
+      ],
+      "practices": "The Floralia was a festival of flowers, garlands and games, with a lighter mood than most of the Roman state calendar."
+    }
+  },
+  {
+    "id": "victoria",
+    "pantheonId": "roman-pantheon",
+    "name": "Victoria",
+    "slug": "victoria",
+    "alternateNames": [
+      "Victory"
+    ],
+    "gender": "female",
+    "domain": [
+      "victory"
+    ],
+    "symbols": [
+      "wings",
+      "laurel wreath",
+      "palm"
+    ],
+    "description": "Roman goddess of victory. Her Palatine temple briefly housed the Great Mother's stone in 204 BCE, and the Altar of Victory in the Senate House became the center of a famous fight between pagans and Christians in 384 CE.",
+    "originStory": "Roman writers give Victoria no family story. She appears in the record as a cult figure and as a public symbol of military success, with a temple on the Palatine that was already standing in 204 BCE.",
+    "detailedBio": "## Victoria, Roman victory\n\nVictoria is the Roman personification of victory, in war and in contests. Unlike many Roman goddesses she has almost no myth. Her importance is political: Romans credited their success to divine favor, and Victoria is where that belief took a name and a statue.\n\n### The Palatine temple\n\nLivy mentions the temple of Victoria on the Palatine in his account of 204 BCE. When the stone of the Great Mother arrived in Rome, it was first placed in this temple until a temple for the Great Mother herself was finished. That detail shows the temple of Victoria was already a prominent sacred building.\n\n### The Altar of Victory\n\nAfter his victory at Actium, Augustus placed a statue of Victory, brought from Tarentum, in the Senate House in 29 BCE, according to Cassius Dio. An altar stood before it, and later writers say that senators made offerings there at the start of meetings. In 382 CE the emperor Gratian had it removed. In 384 CE the prefect Symmachus asked for its restoration in his third *Relatio*, and Bishop Ambrose of Milan wrote against the request. The altar became the symbol of the last great argument over public pagan worship in Rome.\n\n### Image\n\nVictoria is shown as a winged woman carrying a wreath or a palm branch. She is the Roman counterpart of the Greek Nike, who is not yet an entry in this atlas.",
+    "importanceRank": 6,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "vɪkˈtɔːriə",
+      "phonetic": "vik-TOR-ee-uh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Livy 29.14: the stone of the Great Mother was lodged in the temple of Victoria on the Palatine until her own temple was completed.]",
+        "source": "Livy, Ab Urbe Condita, Book 29 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "ab-urbe-condita",
+        "locator": "Book 29",
+        "date": "c. 27 BCE onward"
+      },
+      {
+        "text": "[Editorial paraphrase of Cassius Dio 51.22: Augustus set a statue of Victory in the Senate House in 29 BCE.]",
+        "source": "Cassius Dio, Roman History 51.22 (editorial paraphrase, not a direct quotation)",
+        "date": "early 3rd century CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Symmachus, Relatio 3 (384 CE): a request to restore the Altar of Victory to the Senate House, which Ambrose of Milan opposed.]",
+        "source": "Symmachus, Relatio 3 (editorial paraphrase, not a direct quotation)",
+        "date": "384 CE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Temple of Victoria on the Palatine",
+        "Altar and statue of Victory in the Senate House (Curia)"
+      ],
+      "festivals": [],
+      "practices": "Senators burned incense and made offerings at the Altar of Victory at the start of meetings, until its removal in 382 CE."
+    }
+  },
+  {
+    "id": "pomona",
+    "pantheonId": "roman-pantheon",
+    "name": "Pomona",
+    "slug": "pomona",
+    "alternateNames": [],
+    "gender": "female",
+    "domain": [
+      "harvest",
+      "abundance",
+      "fertility"
+    ],
+    "symbols": [
+      "fruit",
+      "pruning knife",
+      "orchard"
+    ],
+    "description": "Latin nymph of orchards and fruit trees. In Ovid's Metamorphoses she refuses every suitor until Vertumnus, god of the changing seasons, disguises himself as an old woman and finally wins her.",
+    "originStory": "Ovid calls Pomona a wood nymph of Latium, noting that no one among the Latin hamadryads was more skilled in tending the garden or the fruit tree. He gives no parents for her.",
+    "detailedBio": "## Pomona of the orchards\n\nPomona is a minor goddess, and almost everything we know of her comes from one long passage, Ovid's *Metamorphoses* 14. Her Latin name comes from *pomum*, 'fruit'.\n\n### A nymph who loves the garden\n\nOvid describes Pomona as the most skilled of the Latin wood nymphs in tending fruit trees. She does not care for woods or rivers. She carries a pruning knife rather than a javelin and spends her days grafting, pruning and watering. She keeps her orchard walled off so that no rough country god can enter, and she does not love anyone.\n\n### Vertumnus\n\nThe god **Vertumnus**, who can take any form, falls in love with her. He comes to her as a harvester, a soldier, a fisherman and finally as an old woman, who praises the elm and its vine and tells her the story of Iphis and Anaxarete, a cruel woman turned to stone. At the end Vertumnus drops the disguise and appears as the young man he is. Ovid says Pomona was won by his appearance, and the two are united.\n\n### Why she matters\n\nThe sources used here give her no myth beyond this tale. She belongs among the small Italian powers of the farm year, each tied to a particular crop or task.",
+    "importanceRank": 7,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "pəˈmoʊnə",
+      "phonetic": "puh-MOH-nuh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Ovid, Metamorphoses 14.623-771: Pomona, a Latin nymph devoted to orchards, rejects all suitors until Vertumnus, disguised as an old woman, wins her.]",
+        "source": "Ovid, Metamorphoses, Book 14 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "metamorphoses",
+        "locator": "Book 14",
+        "date": "c. 8 CE"
+      }
+    ]
+  },
+  {
+    "id": "juturna",
+    "pantheonId": "roman-pantheon",
+    "name": "Juturna",
+    "slug": "juturna",
+    "alternateNames": [
+      "Iuturna"
+    ],
+    "gender": "female",
+    "domain": [
+      "water",
+      "rivers"
+    ],
+    "symbols": [
+      "spring",
+      "pool"
+    ],
+    "description": "Italian water nymph, sister of Turnus in the Aeneid. Virgil says Jupiter gave her immortality and a queen's honor over lakes and rivers after she lost her virginity to him, and she tries in vain to save her brother in the final battle.",
+    "originStory": "In the Aeneid, Juturna is the sister of the Rutulian king Turnus. Juno tells her that Jupiter has taken her virginity and, in return, set her over the lakes and rivers of Latium as an immortal queen.",
+    "detailedBio": "## Juturna, nymph of springs\n\nJuturna is a water goddess of Latium. In Roman Forum archaeology a pool and spring, the *Lacus Juturnae*, sits beside the temple of Castor and Pollux, and she is the local power of that water.\n\n### Virgil's Juturna\n\nVirgil gives her a full part in Book 12 of the Aeneid. She is the sister of **Turnus**, the leader of the Rutulians who fights Aeneas. Juno reminds her that Jupiter took her virginity and, to make up for it, gave her honor over the lakes and rivers and a place among the gods. Juno then urges her to save her brother.\n\n### The failed rescue\n\nIn the last battle Juturna takes on the form of Metiscus, Turnus's charioteer, and steers him away from Aeneas, again and again. Jupiter sends one of the Furies to scare her away. Juturna recognizes the sign, mourns her brother and hides in her river. She also laments that her immortality means she cannot join him in death.\n\n### Ovid\n\nIn the Fasti Ovid also tells a story in which Jupiter pursued Juturna, who fled into the water, a tale linked to the nymph Lara and the goddess Tacita.",
+    "importanceRank": 7,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "dʒuːˈtɜːrnə",
+      "phonetic": "joo-TUR-nuh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Virgil, Aeneid 12: Juno tells Juturna that Jupiter took her virginity and made her queen over lakes and rivers; Juturna later takes the place of Turnus's charioteer.]",
+        "source": "Virgil, Aeneid, Book XII (editorial paraphrase, not a direct quotation)",
+        "sourceId": "aeneid",
+        "locator": "Book XII",
+        "date": "c. 19 BCE"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 2: Jupiter pursues Juturna, who flees into the water, in a story that includes the nymph Lara.]",
+        "source": "Ovid, Fasti, Book 2 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 2",
+        "date": "c. 8-17 CE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Lacus Juturnae, a spring pool in the Forum Romanum beside the temple of Castor and Pollux"
+      ],
+      "festivals": [],
+      "practices": "Her spring in the Forum was a public water source. The sources used here give no detail of her ritual."
+    }
+  },
+  {
+    "id": "carmenta",
+    "pantheonId": "roman-pantheon",
+    "name": "Carmenta",
+    "slug": "carmenta",
+    "alternateNames": [
+      "Carmentis"
+    ],
+    "gender": "female",
+    "domain": [
+      "prophecy",
+      "birth",
+      "childbirth"
+    ],
+    "symbols": [
+      "song",
+      "carriage"
+    ],
+    "description": "Prophetic nymph and mother of Evander, who is said to have settled the Palatine. Her festival, the Carmentalia, fell on 11 and 15 January and was kept chiefly by Roman matrons.",
+    "originStory": "Virgil and Ovid make Carmenta an Arcadian nymph and prophet, the mother of King Evander. She moved with him to Latium and foretold the greatness of Rome.",
+    "detailedBio": "## Carmenta, prophetess of the Palatine\n\nCarmenta is an old Italian goddess of prophecy and, through it, of childbirth. Her name is tied to Latin *carmen*, a word that covered both song and a spoken, ritual formula.\n\n### Mother of Evander\n\nIn Book 8 of the Aeneid, Evander tells Aeneas that his mother, the nymph and prophet **Carmentis**, had foretold the greatness of the sons of Aeneas and of Pallanteum, Evander's settlement on the Palatine. Livy adds, in Book 1, that Evander was held in respect for his knowledge of writing and for his mother Carmenta, whom the peoples of Italy revered as a prophet before the Sibyl arrived.\n\n### The Carmentalia\n\nOvid devotes a long passage in Book 1 of the Fasti to the Carmentalia on 11 and 15 January. He says the Roman matrons once lost the right to ride in carriages. They protested by refusing to have children, and the Senate gave in and restored the privilege. They then honored Carmenta, who looks after mothers and births.\n\n### A shrine at the gate\n\nOne gate in the city wall, the Porta Carmentalis near the foot of the Capitoline, was named for her, and her shrine stood close to it.",
+    "importanceRank": 7,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "kɑːrˈmɛntə",
+      "phonetic": "kar-MEN-tuh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Ovid, Fasti 1: the poet explains the Carmentalia on 11 and 15 January, and the story of the matrons who refused to bear children until their carriage privilege was restored.]",
+        "source": "Ovid, Fasti, Book 1 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "fasti",
+        "locator": "Book 1",
+        "date": "c. 8-17 CE"
+      },
+      {
+        "text": "[Editorial paraphrase of Virgil, Aeneid 8: Evander says his mother, the prophetic nymph Carmentis, foretold the greatness of the sons of Aeneas and of Pallanteum.]",
+        "source": "Virgil, Aeneid, Book VIII (editorial paraphrase, not a direct quotation)",
+        "sourceId": "aeneid",
+        "locator": "Book VIII",
+        "date": "c. 19 BCE"
+      },
+      {
+        "text": "[Editorial paraphrase of Livy 1.7: Evander was revered for his knowledge of writing and for his mother Carmenta, a prophet honored in Italy before the Sibyl came.]",
+        "source": "Livy, Ab Urbe Condita, Book 1 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "ab-urbe-condita",
+        "locator": "Book 1",
+        "date": "c. 27 BCE onward"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Shrine near the Porta Carmentalis at the foot of the Capitoline"
+      ],
+      "festivals": [
+        "Carmentalia (11 and 15 January)"
+      ],
+      "practices": "The Carmentalia was kept mainly by matrons and was tied to childbirth and to the carriage privilege recorded by Ovid."
+    }
+  },
+  {
+    "id": "egeria",
+    "pantheonId": "roman-pantheon",
+    "name": "Egeria",
+    "slug": "egeria",
+    "alternateNames": [],
+    "gender": "female",
+    "domain": [
+      "water",
+      "prophecy",
+      "wisdom"
+    ],
+    "symbols": [
+      "spring",
+      "sacred grove"
+    ],
+    "description": "Water nymph who counseled Numa Pompilius, the second king of Rome, and was said to have taught him the rites. Ovid says she wept for him until Diana turned her into a spring at Aricia.",
+    "originStory": "Livy says Numa presented himself as meeting a goddess, Egeria, at night, which gave his new laws divine approval. Ovid has her mourn him after his death and become a spring.",
+    "detailedBio": "## Egeria, adviser of Numa\n\nEgeria is a minor goddess whose importance lies in her relationship with the second king of Rome, **Numa Pompilius**, who is remembered as the founder of much of Roman religion.\n\n### The king and his nymph\n\nLivy writes in Book 1 that Numa, in order to give the Roman people a fear of the gods, presented himself as holding nightly meetings with a goddess, Egeria, and that he organized the rites in line with her advice.\n\n### The spring at Aricia\n\nIn Book 15 of the Metamorphoses, Ovid says that when Numa died, Egeria left Rome, fled to the grove at Aricia and wept without stopping. Diana, who was worshipped there, took pity on her and turned her into a spring. Ovid thus links the nymph to the sacred grove of the goddess Diana.\n\n### A model adviser\n\nRoman writers use Egeria as a figure of divine counsel to a ruler. Livy presents her as a device for giving Numa's laws divine authority, while Ovid treats her as a real nymph with a real grief.",
+    "importanceRank": 7,
+    "crossPantheonParallels": [],
+    "pronunciation": {
+      "ipa": "ɪˈdʒɪəriə",
+      "phonetic": "ih-JEER-ee-uh"
+    },
+    "primarySources": [
+      {
+        "text": "[Editorial paraphrase of Livy 1.19: Numa presented himself as meeting the goddess Egeria at night and used her advice to establish Roman religious practice.]",
+        "source": "Livy, Ab Urbe Condita, Book 1 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "ab-urbe-condita",
+        "locator": "Book 1",
+        "date": "c. 27 BCE onward"
+      },
+      {
+        "text": "[Editorial paraphrase of Ovid, Metamorphoses 15: after Numa's death Egeria weeps at Aricia until Diana turns her into a spring.]",
+        "source": "Ovid, Metamorphoses, Book 15 (editorial paraphrase, not a direct quotation)",
+        "sourceId": "metamorphoses",
+        "locator": "Book 15",
+        "date": "c. 8 CE"
+      }
+    ],
+    "worship": {
+      "temples": [
+        "Grove and spring at Aricia, where Ovid sets her transformation (Metamorphoses 15)"
+      ],
+      "festivals": [],
+      "practices": "The sources used here describe her as a spring in a sacred grove and not as the object of a formal state cult."
+    }
+  },
+  {
     "id": "brahma",
     "pantheonId": "hindu-pantheon",
     "name": "Brahma",

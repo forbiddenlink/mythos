@@ -63,6 +63,8 @@ export interface CreatureHub {
 export interface GoddessHub {
   tradition: HubTradition;
   goddesses: RawDeity[];
+  /** Short editorial paragraph shown above the list, when one is written. */
+  intro?: string;
 }
 
 const pantheons = pantheonsData as unknown as RawPantheon[];
@@ -89,6 +91,15 @@ function groupByPantheon<T extends { pantheonId: string }>(
   }
   return groups;
 }
+
+/**
+ * Optional intro paragraphs for the goddess list, keyed by tradition slug.
+ * Each states only what the entries below it already cite.
+ */
+const GODDESS_INTROS: Record<string, string> = {
+  roman:
+    "Roman religion honored many goddesses, from Juno, Venus and Minerva at the top of this list to powers with narrower cults. Vesta kept the hearth fire of the city, and Ceres presided over grain. Others came to Rome by a recorded act: the Magna Mater, the Phrygian Great Mother, was brought in 204 BCE during the war with Hannibal. Others, such as Bona Dea, belonged to rites run by women. Each entry cites the ancient authors it draws on, chiefly Virgil, Ovid and Livy.",
+};
 
 let creatureCache: CreatureHub[] | null = null;
 let goddessCache: GoddessHub[] | null = null;
@@ -129,7 +140,11 @@ export function getGoddessHubs(): GoddessHub[] {
   for (const [pantheonId, rows] of groupByPantheon(female)) {
     const tradition = traditionOf(pantheonId);
     if (!tradition || rows.length < MIN_GODDESSES) continue;
-    hubs.push({ tradition, goddesses: [...rows].sort(byImportance) });
+    hubs.push({
+      tradition,
+      goddesses: [...rows].sort(byImportance),
+      intro: GODDESS_INTROS[tradition.slug],
+    });
   }
   goddessCache = hubs.sort(
     (a, b) =>

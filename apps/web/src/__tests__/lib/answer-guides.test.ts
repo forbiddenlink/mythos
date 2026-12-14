@@ -85,8 +85,21 @@ describe("Greek and Roman gods chart data", () => {
     expect(rows[0]?.roman.id).toBe("jupiter");
   });
 
-  it("finds Janus as the Roman god without a Greek counterpart", () => {
-    expect(getRomanWithoutGreek().map((d) => d.id)).toEqual(["janus"]);
+  it("finds the Roman deities without a Greek counterpart", () => {
+    // Janus, then the Roman goddesses with no Greek parallel recorded.
+    expect(getRomanWithoutGreek().map((d) => d.id)).toEqual([
+      "janus",
+      "fortuna",
+      "magna-mater",
+      "bellona",
+      "bona-dea",
+      "flora",
+      "victoria",
+      "pomona",
+      "juturna",
+      "carmenta",
+      "egeria",
+    ]);
   });
 
   it("lists each name-only Roman name on the Greek entry", () => {
