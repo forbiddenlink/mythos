@@ -8,7 +8,7 @@ import "@/lib/zod-jitless";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { siteConfig } from "@/lib/metadata";
-import { tagEmailUrl } from "@/lib/newsletter-email";
+import { CONFIRMATION_SUBJECT, tagEmailUrl } from "@/lib/newsletter-email";
 
 /** The Resend segment the digest is sent to. Not a secret. */
 export const DEFAULT_RESEND_SEGMENT_ID = "ef4d9db5-a6ff-4f30-adf3-be3576e3fe42";
@@ -149,9 +149,6 @@ function isAlreadyExists(error: NonNullable<ResendResult["error"]>): boolean {
     error.name === "conflict"
   );
 }
-
-/** Subject line of the confirmation email; exported for tests. */
-export const CONFIRMATION_SUBJECT = "Confirm your Mythos Atlas weekly myth";
 
 /**
  * Good first stops for a new reader, linked from the confirmation email.

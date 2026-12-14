@@ -87,3 +87,20 @@ describe("NewsletterSignup validation", () => {
     expect(email).toHaveFocus();
   });
 });
+
+describe("NewsletterSignup success", () => {
+  it("names the confirmation email and points to the spam folder", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("{}", { status: 200 })),
+    );
+    const { email, consent, submit } = setup();
+    fireEvent.change(email, { target: { value: "reader@example.com" } });
+    fireEvent.click(consent);
+    fireEvent.click(submit);
+    expect(
+      await screen.findByText(/Confirm your Mythos Atlas weekly myth/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/spam or promotions/)).toBeInTheDocument();
+  });
+});

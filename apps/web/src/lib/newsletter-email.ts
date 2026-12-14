@@ -6,6 +6,12 @@
 
 const SITE_HOST = "mythosatlas.com";
 
+/**
+ * Subject line of the confirmation email. The sign-up form shows it so readers
+ * know which message to look for.
+ */
+export const CONFIRMATION_SUBJECT = "Confirm your Mythos Atlas weekly myth";
+
 /** Where the support line points. */
 export const SUPPORT_URL = "https://mythosatlas.com/support";
 
