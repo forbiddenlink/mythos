@@ -86,7 +86,8 @@ describe("Greek and Roman gods chart data", () => {
   });
 
   it("finds the Roman deities without a Greek counterpart", () => {
-    // Janus, then the Roman goddesses with no Greek parallel recorded.
+    // Janus, then the Roman goddesses whose Greek counterparts (Nike, Tyche,
+    // Enyo, Chloris and others) have no entry in the atlas yet.
     expect(getRomanWithoutGreek().map((d) => d.id)).toEqual([
       "janus",
       "fortuna",
