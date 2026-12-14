@@ -40,6 +40,7 @@ export const GUIDE_READING: Readonly<Record<string, readonly GuideBook[]>> = {
     HESIOD_WEST,
   ],
   "greek-gods-family-tree": [HESIOD_WEST],
+  "gods-vs-titans": [HESIOD_WEST],
   "valhalla-vs-folkvangr": [
     {
       title: "The Poetic Edda",

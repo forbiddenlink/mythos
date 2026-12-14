@@ -31,6 +31,7 @@ const GUIDE_IMAGES: Record<string, string> = {
   "greek-gods-family-tree": "/deities/zeus.jpg",
   "greek-roman-gods-chart": "/deities/jupiter.jpg",
   "valhalla-vs-folkvangr": "/deities/freyja.jpg",
+  "gods-vs-titans": "/deities/cronus.webp",
 };
 
 export default function GuidesIndex() {

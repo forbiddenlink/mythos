@@ -49,6 +49,7 @@ const PAGES: Record<string, () => Promise<{ default: () => React.ReactNode }>> =
       import("@/app/guides/greek-roman-gods-chart/page"),
     "valhalla-vs-folkvangr": () =>
       import("@/app/guides/valhalla-vs-folkvangr/page"),
+    "gods-vs-titans": () => import("@/app/guides/gods-vs-titans/page"),
   };
 
 // The first import of a page pulls in the whole catalog, which is slow cold.

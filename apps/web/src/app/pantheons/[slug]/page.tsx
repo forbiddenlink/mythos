@@ -95,6 +95,10 @@ const ANSWER_GUIDE_LINKS: Record<
       href: "/guides/greek-roman-gods-chart",
       label: "Greek and Roman gods chart",
     },
+    {
+      href: "/guides/gods-vs-titans",
+      label: "Gods vs Titans",
+    },
   ],
   roman: [
     {
