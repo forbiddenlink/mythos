@@ -59,11 +59,17 @@ const stories = storiesData as StoryRow[];
 const artifacts = artifactsData as ArtifactRow[];
 const journeys = journeysData as JourneyRow[];
 
+// Ids and slugs are unique; names are not (Greek "apollo" and Roman
+// "apollo-roman" are both named Apollo). Index ids and slugs first so a shared
+// name can never overwrite an id key, then add names only where the key is free.
 const deityByNorm = new Map<string, DeityRow>();
 for (const d of deities) {
   deityByNorm.set(normalizeDeityReference(d.id), d);
   deityByNorm.set(normalizeDeityReference(d.slug), d);
-  deityByNorm.set(normalizeDeityReference(d.name), d);
+}
+for (const d of deities) {
+  const nameKey = normalizeDeityReference(d.name);
+  if (!deityByNorm.has(nameKey)) deityByNorm.set(nameKey, d);
 }
 
 function storyDeityIds(story: StoryRow): string[] {
