@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trackEvent } from "@/lib/analytics/events";
 import type { NewsletterPlacement } from "@/lib/newsletter";
+import { CONFIRMATION_SUBJECT } from "@/lib/newsletter-email";
 import { cn } from "@/lib/utils";
 
 type Status =
@@ -19,8 +20,7 @@ type Status =
   | "error";
 
 const MESSAGES: Partial<Record<Status, string>> = {
-  subscribed:
-    "Check your inbox. We sent a link to confirm the subscription; nothing arrives until you click it.",
+  subscribed: `Check your inbox for an email titled "${CONFIRMATION_SUBJECT}". Nothing arrives until you click its link. If it is not there in a few minutes, look in spam or promotions.`,
   unavailable:
     "Sign-ups open soon. Thank you for your interest; nothing was stored.",
   rate_limited: "Too many attempts from this connection. Try again later.",

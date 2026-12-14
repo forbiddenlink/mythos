@@ -25,8 +25,8 @@ vi.mock("resend", () => ({
 
 import { POST as CONFIRM } from "@/app/api/newsletter/confirm/route";
 import { POST } from "@/app/api/newsletter/route";
+import { CONFIRMATION_SUBJECT } from "@/lib/newsletter-email";
 import {
-  CONFIRMATION_SUBJECT,
   confirmNewsletterSubscription,
   DEFAULT_RESEND_SEGMENT_ID,
   getNewsletterConfig,
