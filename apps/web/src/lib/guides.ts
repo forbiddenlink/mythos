@@ -216,6 +216,34 @@ export const GUIDES: readonly GuideSummary[] = [
       location: ["asgard", "helheim"],
     },
   },
+  {
+    slug: "gods-vs-titans",
+    title: "Gods vs Titans: What Is the Difference?",
+    shortTitle: "Gods vs Titans",
+    description:
+      "In Hesiod the Titans are the gods of the generation before Zeus, born of Gaia and Ouranos and overthrown by their own children: the twelve Titans, the Olympians, the Titanomachy and what became of the losers.",
+    featured: {
+      deity: [
+        "gaia",
+        "uranus",
+        "cronus",
+        "rhea",
+        "tethys",
+        "atlas",
+        "prometheus",
+        "helios",
+        "selene",
+        "eos",
+        "zeus",
+        "hera",
+        "poseidon",
+        "hades",
+        "hestia",
+        "demeter",
+      ],
+      location: ["tartarus", "mount-othrys", "mount-olympus"],
+    },
+  },
 ];
 
 export function getGuide(slug: string): GuideSummary | undefined {
