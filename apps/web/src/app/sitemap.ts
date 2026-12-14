@@ -365,6 +365,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: `${BASE_URL}/teachers/egyptian-gods-afterlife`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     { url: `${BASE_URL}/museum`, changeFrequency: "monthly", priority: 0.7 },
     ...GUIDES.map((guide) => ({
       url: `${BASE_URL}/guides/${guide.slug}`,
