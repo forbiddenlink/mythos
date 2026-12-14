@@ -6,6 +6,7 @@ import {
   GuideNextSteps,
   GuideSection,
 } from "@/components/guides/GuideParts";
+import { PrintChartButton } from "@/components/guides/PrintChartButton";
 import { PageHero } from "@/components/layout/page-hero";
 import { GuideJsonLd, ItemListJsonLd } from "@/components/seo/JsonLd";
 import { guideEntity } from "@/lib/guide-entities";
@@ -25,7 +26,7 @@ const URL = `/guides/${SLUG}`;
 export const metadata: Metadata = generateBaseMetadata({
   title: guide.title,
   description:
-    "Greek gods and their Roman names in one chart: Zeus and Jupiter, Ares and Mars, Aphrodite and Venus and the rest, with the domains each pair shares, what Rome changed, and a head-to-head page for every pair.",
+    "Printable chart of Greek gods and their Roman names: Zeus and Jupiter, Ares and Mars and more, with shared domains and what Rome changed.",
   url: URL,
   type: "article",
   image: null,
@@ -129,14 +130,20 @@ export default function GreekRomanGodsChartGuide() {
         mark="scales"
         tagline="Guide · Greece and Rome"
         title={guide.title}
+        className="print:hidden"
         description="Which Roman god matches which Greek god, what the two share, and where Rome made the god its own."
+        actions={<PrintChartButton kind="gods-chart" />}
         backgroundImage="/deities/jupiter.jpg"
         backgroundAlt="Illustration of Jupiter, supreme god of the Roman state"
         minHeight="min-h-[42vh]"
       />
 
-      <div className="page-shell pb-20">
-        <div className="mt-8 max-w-[68ch] space-y-4 font-body text-lg leading-relaxed text-foreground">
+      <p className="hidden font-serif text-3xl text-black print:mb-4 print:block">
+        {guide.title}
+      </p>
+
+      <div className="page-shell pb-20 print:px-0 print:pb-0">
+        <div className="mt-8 max-w-[68ch] space-y-4 font-body text-lg leading-relaxed text-foreground print:hidden">
           <p>
             Romans matched their gods to Greek ones and kept most of the Greek
             myths, so the chart below is mostly a list of renamings. The
@@ -146,23 +153,25 @@ export default function GreekRomanGodsChartGuide() {
           </p>
         </div>
 
-        <GuideContents
-          items={[
-            { id: "chart", label: "The chart" },
-            { id: "names", label: "Names without their own entry" },
-            { id: "no-twin", label: "No Greek twin" },
-            { id: "limits", label: "Why it is not one to one" },
-            { id: "questions", label: "Questions" },
-          ]}
-        />
+        <div className="print:hidden">
+          <GuideContents
+            items={[
+              { id: "chart", label: "The chart" },
+              { id: "names", label: "Names without their own entry" },
+              { id: "no-twin", label: "No Greek twin" },
+              { id: "limits", label: "Why it is not one to one" },
+              { id: "questions", label: "Questions" },
+            ]}
+          />
+        </div>
 
         <GuideSection
           id="chart"
           title="Greek gods and their Roman names"
           intro={`${rows.length} pairs the atlas documents, in the order of the Greek pantheon's roster. Domains come from each deity's entry.`}
         >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] border-collapse text-left">
+          <div className="overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[52rem] border-collapse text-left print:min-w-0 print:text-sm">
               <caption className="sr-only">
                 Greek gods, their Roman counterparts, the domains they share,
                 and what changed in Rome
@@ -179,7 +188,7 @@ export default function GreekRomanGodsChartGuide() {
                     <th
                       key={heading}
                       scope="col"
-                      className="py-3 pr-4 font-serif text-base font-semibold text-foreground"
+                      className={`py-3 pr-4 font-serif text-base font-semibold text-foreground print:whitespace-nowrap ${heading === "Compare" ? "print:hidden" : ""}`}
                     >
                       {heading}
                     </th>
@@ -190,11 +199,11 @@ export default function GreekRomanGodsChartGuide() {
                 {rows.map((row) => (
                   <tr
                     key={`${row.greek.id}-${row.roman.id}`}
-                    className="border-b border-border/70 align-top font-body text-base"
+                    className="border-b border-border/70 align-top font-body text-base print:break-inside-avoid print:text-sm"
                   >
                     <th
                       scope="row"
-                      className="py-3 pr-4 font-serif text-lg font-normal"
+                      className="py-3 pr-4 font-serif text-lg font-normal print:whitespace-nowrap print:py-1.5 print:text-base"
                     >
                       <Link
                         href={deityHref(row.greek.id)}
@@ -203,7 +212,7 @@ export default function GreekRomanGodsChartGuide() {
                         {row.greek.name}
                       </Link>
                     </th>
-                    <td className="py-3 pr-4 font-serif text-lg">
+                    <td className="py-3 pr-4 font-serif text-lg print:whitespace-nowrap print:py-1.5 print:text-base">
                       <Link
                         href={deityHref(row.roman.id)}
                         className={linkClass}
@@ -216,12 +225,12 @@ export default function GreekRomanGodsChartGuide() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-3 pr-4 capitalize text-muted-foreground">
+                    <td className="py-3 pr-4 capitalize text-muted-foreground print:py-1.5">
                       {row.sharedDomains.length > 0
                         ? list(row.sharedDomains)
                         : "None listed"}
                     </td>
-                    <td className="py-3 pr-4 text-foreground/90">
+                    <td className="py-3 pr-4 text-foreground/90 print:py-1.5">
                       {row.difference ?? row.parallelNote}
                       {row.romanOnlyDomains.length > 0 ? (
                         <span className="mt-1 block text-sm text-muted-foreground">
@@ -229,7 +238,7 @@ export default function GreekRomanGodsChartGuide() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="py-3 text-sm">
+                    <td className="py-3 text-sm print:hidden">
                       {row.pairSlug ? (
                         <Link
                           href={`/compare/${row.pairSlug}`}
@@ -250,129 +259,141 @@ export default function GreekRomanGodsChartGuide() {
           </div>
         </GuideSection>
 
-        <GuideSection
-          id="names"
-          title="Roman names without their own entry"
-          intro="The atlas lists these Roman names on the Greek god's entry and has no separate Roman page for them."
-        >
-          <ul className="grid max-w-[68ch] gap-x-8 gap-y-2 font-body text-lg sm:grid-cols-2">
-            {nameOnly.map(({ greek, roman }) => (
-              <li key={greek.id}>
-                <Link href={deityHref(greek.id)} className={linkClass}>
-                  {greek.name}
-                </Link>
-                <span className="text-muted-foreground"> is {roman}</span>
-                {roman === "Saturn" ? (
-                  <span className="text-muted-foreground">
-                    {" "}
-                    (also the planet Saturn)
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </GuideSection>
+        <p className="mt-6 max-w-[68ch] font-body text-lg text-foreground print:hidden">
+          Teaching this?{" "}
+          <Link href="/teachers" className={linkClass}>
+            See classroom units
+          </Link>{" "}
+          with printable worksheets.
+        </p>
 
-        <GuideSection id="no-twin" title="A Roman god with no Greek twin">
-          <div className="max-w-[68ch] space-y-4 font-body text-lg leading-relaxed text-foreground">
-            {janus ? (
-              <p>
-                <Link href={deityHref(janus.id)} className={linkClass}>
-                  {janus.name}
+        <div className="print:hidden">
+          <GuideSection
+            id="names"
+            title="Roman names without their own entry"
+            intro="The atlas lists these Roman names on the Greek god's entry and has no separate Roman page for them."
+          >
+            <ul className="grid max-w-[68ch] gap-x-8 gap-y-2 font-body text-lg sm:grid-cols-2">
+              {nameOnly.map(({ greek, roman }) => (
+                <li key={greek.id}>
+                  <Link href={deityHref(greek.id)} className={linkClass}>
+                    {greek.name}
+                  </Link>
+                  <span className="text-muted-foreground"> is {roman}</span>
+                  {roman === "Saturn" ? (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      (also the planet Saturn)
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </GuideSection>
+
+          <GuideSection id="no-twin" title="A Roman god with no Greek twin">
+            <div className="max-w-[68ch] space-y-4 font-body text-lg leading-relaxed text-foreground">
+              {janus ? (
+                <p>
+                  <Link href={deityHref(janus.id)} className={linkClass}>
+                    {janus.name}
+                  </Link>{" "}
+                  is the god of doors, gates and first things, shown with two
+                  faces. His entry says he has no Greek twin and that Romans
+                  knew it. January is named for him, and the doors of his shrine
+                  in the Forum stood open in war and closed in peace.
+                </p>
+              ) : null}
+            </div>
+          </GuideSection>
+
+          <GuideSection
+            id="limits"
+            title="Why the pairing is not one to one"
+            intro="Three patterns in the entries explain most of the differences in the chart."
+          >
+            <ul className="max-w-[68ch] list-disc space-y-3 pl-6 font-body text-lg leading-relaxed text-foreground">
+              <li>
+                <strong className="font-medium">Older Italian gods.</strong>{" "}
+                <Link href={deityHref("neptune")} className={linkClass}>
+                  Neptune
                 </Link>{" "}
-                is the god of doors, gates and first things, shown with two
-                faces. His entry says he has no Greek twin and that Romans knew
-                it. January is named for him, and the doors of his shrine in the
-                Forum stood open in war and closed in peace.
-              </p>
-            ) : null}
-          </div>
-        </GuideSection>
+                was a god of freshwater and horses before he was matched to
+                Poseidon, and{" "}
+                <Link href={deityHref("bacchus")} className={linkClass}>
+                  Bacchus
+                </Link>{" "}
+                shares an altar with the Italian god Liber.
+              </li>
+              <li>
+                <strong className="font-medium">
+                  Ancestors and state gods.
+                </strong>{" "}
+                <Link href={deityHref("mars")} className={linkClass}>
+                  Mars
+                </Link>{" "}
+                and{" "}
+                <Link href={deityHref("venus")} className={linkClass}>
+                  Venus
+                </Link>{" "}
+                are ancestors of the Roman people, and{" "}
+                <Link href={deityHref("jupiter")} className={linkClass}>
+                  Jupiter
+                </Link>{" "}
+                presides over oaths and offices.
+              </li>
+              <li>
+                <strong className="font-medium">A name kept as is.</strong>{" "}
+                <Link href={deityHref("apollo-roman")} className={linkClass}>
+                  Apollo
+                </Link>{" "}
+                crossed over unrenamed, so the chart row looks like a pair of
+                the same name.
+              </li>
+            </ul>
+          </GuideSection>
 
-        <GuideSection
-          id="limits"
-          title="Why the pairing is not one to one"
-          intro="Three patterns in the entries explain most of the differences in the chart."
-        >
-          <ul className="max-w-[68ch] list-disc space-y-3 pl-6 font-body text-lg leading-relaxed text-foreground">
-            <li>
-              <strong className="font-medium">Older Italian gods.</strong>{" "}
-              <Link href={deityHref("neptune")} className={linkClass}>
-                Neptune
-              </Link>{" "}
-              was a god of freshwater and horses before he was matched to
-              Poseidon, and{" "}
-              <Link href={deityHref("bacchus")} className={linkClass}>
-                Bacchus
-              </Link>{" "}
-              shares an altar with the Italian god Liber.
-            </li>
-            <li>
-              <strong className="font-medium">Ancestors and state gods.</strong>{" "}
-              <Link href={deityHref("mars")} className={linkClass}>
-                Mars
-              </Link>{" "}
-              and{" "}
-              <Link href={deityHref("venus")} className={linkClass}>
-                Venus
-              </Link>{" "}
-              are ancestors of the Roman people, and{" "}
-              <Link href={deityHref("jupiter")} className={linkClass}>
-                Jupiter
-              </Link>{" "}
-              presides over oaths and offices.
-            </li>
-            <li>
-              <strong className="font-medium">A name kept as is.</strong>{" "}
-              <Link href={deityHref("apollo-roman")} className={linkClass}>
-                Apollo
-              </Link>{" "}
-              crossed over unrenamed, so the chart row looks like a pair of the
-              same name.
-            </li>
-          </ul>
-        </GuideSection>
+          <GuideSection id="questions" title="Questions readers ask">
+            <GuideFaq questions={QUESTIONS} />
+          </GuideSection>
 
-        <GuideSection id="questions" title="Questions readers ask">
-          <GuideFaq questions={QUESTIONS} />
-        </GuideSection>
-
-        <GuideSection id="next" title="Keep exploring">
-          <GuideNextSteps
-            links={[
-              {
-                href: "/compare/pairs",
-                label: "Every deity comparison",
-                note: "All head-to-head pages, within and across traditions.",
-              },
-              {
-                href: "/guides/greek-gods-family-tree",
-                label: "Greek gods family tree",
-                note: "Who is whose parent among the 12 Olympians.",
-              },
-              {
-                href: "/pantheons/roman",
-                label: "The Roman pantheon",
-                note: "Every Roman deity in the atlas.",
-              },
-              {
-                href: "/pantheons/greek",
-                label: "The Greek pantheon",
-                note: "Every Greek deity in the atlas.",
-              },
-              {
-                href: "/family-tree",
-                label: "Interactive family tree",
-                note: "Trace the Greek and Roman houses side by side.",
-              },
-              {
-                href: "/guides",
-                label: "All guides",
-                note: "Epics, novels and games, read against the myths.",
-              },
-            ]}
-          />
-        </GuideSection>
+          <GuideSection id="next" title="Keep exploring">
+            <GuideNextSteps
+              links={[
+                {
+                  href: "/compare/pairs",
+                  label: "Every deity comparison",
+                  note: "All head-to-head pages, within and across traditions.",
+                },
+                {
+                  href: "/guides/greek-gods-family-tree",
+                  label: "Greek gods family tree",
+                  note: "Who is whose parent among the 12 Olympians.",
+                },
+                {
+                  href: "/pantheons/roman",
+                  label: "The Roman pantheon",
+                  note: "Every Roman deity in the atlas.",
+                },
+                {
+                  href: "/pantheons/greek",
+                  label: "The Greek pantheon",
+                  note: "Every Greek deity in the atlas.",
+                },
+                {
+                  href: "/family-tree",
+                  label: "Interactive family tree",
+                  note: "Trace the Greek and Roman houses side by side.",
+                },
+                {
+                  href: "/guides",
+                  label: "All guides",
+                  note: "Epics, novels and games, read against the myths.",
+                },
+              ]}
+            />
+          </GuideSection>
+        </div>
       </div>
     </>
   );
