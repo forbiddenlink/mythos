@@ -40,13 +40,21 @@ export default function NewsletterPage() {
             <h2 className="page-section-title">{digest.parts.title}</h2>
             <p className="type-reading">{digest.parts.summary}</p>
             <div className="border-l-2 border-gold/50 pl-4 type-reading">
-              {digest.parts.excerpt}
-              <p className="mt-2 type-meta text-muted-foreground">
-                Retold from: {digest.parts.citation}
+              <p className="mb-2 type-meta text-muted-foreground">
+                Our retelling
               </p>
+              {digest.parts.excerpt}
             </div>
+            {digest.parts.notice ? (
+              <p className="type-reading">
+                <strong>What to notice:</strong> {digest.parts.notice}
+              </p>
+            ) : null}
             <p className="type-reading">
               <strong>To think about:</strong> {digest.parts.prompt}
+            </p>
+            <p className="type-reading">
+              <strong>In class:</strong> {digest.parts.inClass}
             </p>
             <p className="type-ui">
               <Link href={digest.parts.storyPath} className={linkClass}>
@@ -57,6 +65,14 @@ export default function NewsletterPage() {
                   {" · "}
                   <Link href={digest.parts.journey.path} className={linkClass}>
                     Walk a journey: {digest.parts.journey.title}
+                  </Link>
+                </>
+              ) : null}
+              {digest.parts.related ? (
+                <>
+                  {" · "}
+                  <Link href={digest.parts.related.path} className={linkClass}>
+                    Read next: {digest.parts.related.title}
                   </Link>
                 </>
               ) : null}

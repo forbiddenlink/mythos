@@ -6,6 +6,9 @@ import {
   formatCitation,
   isoWeek,
   isoWeekKey,
+  classPrompt,
+  noticeLine,
+  openingParagraph,
   pickStoryOfTheWeek,
   reflectionPrompt,
   type DigestJourney,
@@ -177,10 +180,10 @@ describe("buildWeeklyDigest retelling", () => {
 
   it("does not present the catalog retelling as a quotation", () => {
     expect(digest?.text).not.toContain('"He emerges');
-    expect(digest?.text).toContain("Retold from:");
+    expect(digest?.text).toContain("Our retelling:");
     expect(digest?.text).not.toContain("Source:");
     expect(digest?.html).not.toContain("<blockquote");
-    expect(digest?.html).toContain("Retold from:");
+    expect(digest?.html).toContain("Our retelling");
   });
 
   it("sends no em dashes", () => {
@@ -262,5 +265,100 @@ describe("buildWeeklyDigest email links and footer", () => {
     );
     expect(digest?.html).toContain("data-postal-address");
     expect(digest?.text).toContain("Mailing address: Example & Co, 1 <Main> St");
+  });
+});
+
+describe("buildWeeklyDigest retelling, source note, class prompt and related link", () => {
+  const date = new Date("2026-10-12T08:00:00Z");
+  const withRelated = [
+    story("main", {
+      fullNarrative:
+        "## Heading\n\nFirst paragraph <of> the retelling.\nSecond line.\n\nSecond paragraph.",
+      relatedStories: ["missing", "other"],
+    }),
+    story("other", { title: "The Other Tale" }),
+  ];
+  function build() {
+    // Only "main" is eligible to be picked first; "other" is lookup-only.
+    const d = buildWeeklyDigest(
+      [withRelated[0], { ...withRelated[1], citationSources: [] }],
+      [],
+      date,
+    );
+    if (!d) throw new Error("expected a digest");
+    return d;
+  }
+
+  it("opens with the first paragraph of the narrative under an Our retelling label", () => {
+    expect(openingParagraph("## H\n\nOne\ntwo.\n\nThree.")).toBe("One two.");
+    expect(openingParagraph("## Only a heading")).toBeNull();
+    expect(openingParagraph("The youngest, **Psyche**, saw [Venus](/x) and *wept*.")).toBe(
+      "The youngest, Psyche, saw Venus and wept.",
+    );
+    const d = build();
+    expect(d.parts.excerpt).toBe("First paragraph <of> the retelling. Second line.");
+    expect(d.text).toContain("Our retelling:\nFirst paragraph <of>");
+    expect(d.html).toContain("Our retelling");
+    expect(d.html).toContain("First paragraph &lt;of&gt; the retelling.");
+    expect(d.html).not.toContain("Second paragraph");
+    expect(d.html + d.text).not.toMatch(/translat|quotation/i);
+  });
+
+  it("falls back to the key excerpt without a narrative", () => {
+    const d = buildWeeklyDigest([story("plain")], [], date);
+    expect(d?.parts.excerpt).toBe("Excerpt of plain.");
+  });
+
+  it("names a source the story really cites in the What to notice line", () => {
+    const d = build();
+    expect(d.parts.notice).toContain("Hesiod, Theogony, lines 617-735");
+    expect(d.html).toContain("<strong>What to notice:</strong>");
+    expect(d.text).toContain("What to notice: Read Hesiod, Theogony");
+    expect(noticeLine(null)).toBeNull();
+  });
+
+  it("omits the What to notice line when no source is cited", () => {
+    expect(noticeLine(formatCitation([]))).toBeNull();
+    expect(noticeLine(formatCitation([{ title: " " }]))).toBeNull();
+  });
+
+  it("adds a deterministic In class line from the story's themes", () => {
+    const d = build();
+    const expected =
+      'Ask students to compare how "justice" and "power" show up in Story main.';
+    expect(d.parts.inClass).toBe(expected);
+    expect(d.text).toContain(`In class: ${expected}`);
+    expect(d.html).toContain(
+      "<strong>In class:</strong> Ask students to compare how &quot;justice&quot;",
+    );
+    expect(classPrompt("T", ["fate"])).toBe('Ask students where "fate" shows up in T.');
+    expect(classPrompt("T", ["a — b", "c"])).toContain("a");
+  });
+
+  it("links one related story with the digest marker in html and text", () => {
+    const d = build();
+    expect(d.parts.related).toEqual({
+      title: "The Other Tale",
+      path: "/stories/other",
+    });
+    const href = `https://mythosatlas.com/stories/other?utm_source=newsletter&utm_medium=email&utm_campaign=digest-${d.weekKey}`;
+    expect(d.html).toContain(`href="${href.replaceAll("&", "&amp;")}"`);
+    expect(d.html).toContain("Read next: The Other Tale");
+    expect(d.text).toContain(`Read next, The Other Tale: ${href}`);
+  });
+
+  it("omits the related link when no linked story is in the catalog", () => {
+    const d = buildWeeklyDigest([withRelated[0]], [], date);
+    expect(d?.parts.related).toBeNull();
+    expect(d?.html).not.toContain("Read next");
+  });
+
+  it("tags every site link in html and text with the digest marker", () => {
+    const d = build();
+    const links = (d.html + d.text).match(/https:\/\/mythosatlas\.com[^"\s<]*/g) ?? [];
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    for (const link of links) {
+      expect(link).toContain("utm_campaign=digest-2026-W42");
+    }
   });
 });

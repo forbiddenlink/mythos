@@ -36,6 +36,7 @@ export interface DigestCitation {
 }
 
 export interface DigestStory {
+  id?: string;
   slug: string;
   title: string;
   /** Optional in practice: a few catalog stories lack an excerpt. */
@@ -44,6 +45,10 @@ export interface DigestStory {
   moralThemes?: readonly string[];
   pantheonId: string;
   citationSources?: readonly DigestCitation[];
+  /** Markdown; its first paragraph is the opening of our retelling. */
+  fullNarrative?: string;
+  /** Ids of other catalog stories this one links to. */
+  relatedStories?: readonly string[];
 }
 
 export interface DigestJourney {
@@ -67,6 +72,11 @@ export interface WeeklyDigest {
     excerpt: string;
     citation: string;
     prompt: string;
+    /** "What to notice" line; null when the story cites no source. */
+    notice: string | null;
+    /** "In class" discussion prompt. */
+    inClass: string;
+    related: { title: string; path: string } | null;
     /** Site-relative paths, for in-app links. */
     storyPath: string;
     journey: { title: string; path: string } | null;
@@ -170,6 +180,47 @@ export function reflectionPrompt(themes: readonly string[]): string {
   return `The themes of this story include ${quoted.join(" and ")}. Which do you see most clearly in the telling, and why?`;
 }
 
+/** The first prose paragraph of the story's narrative, headings skipped. */
+export function openingParagraph(narrative: string | undefined): string | null {
+  const paragraph = (narrative ?? "")
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .find((block) => block !== "" && !block.startsWith("#"));
+  if (!paragraph) return null;
+  // Plain text only: drop markdown emphasis and link syntax.
+  return paragraph
+    .replace(/\s*\r?\n\s*/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1/g, "$2");
+}
+
+/** "What to notice" line tied to the story's first cited source. */
+export function noticeLine(citation: string | null): string | null {
+  if (!citation) return null;
+  return `Read ${citation} next to our retelling. Notice what the old text says and what we add.`;
+}
+
+/** A class prompt from the story's title and its first two themes. */
+export function classPrompt(title: string, themes: readonly string[]): string {
+  const [first, second] = themes;
+  if (first && second) {
+    return `Ask students to compare how "${first}" and "${second}" show up in ${title}.`;
+  }
+  return `Ask students where "${first}" shows up in ${title}.`;
+}
+
+/** The first catalog story this one links to, other than itself. */
+function findRelatedStory(
+  story: DigestStory,
+  stories: readonly DigestStory[],
+): DigestStory | null {
+  for (const id of story.relatedStories ?? []) {
+    const match = stories.find((s) => (s.id ?? s.slug) === id || s.slug === id);
+    if (match && match.slug !== story.slug) return match;
+  }
+  return null;
+}
+
 /** Catalog prose may carry em dashes; the email never does. */
 function withoutEmDashes(value: string): string {
   return value.replace(/\s*—\s*/g, ", ");
@@ -200,9 +251,18 @@ export function buildWeeklyDigest(
   const journey = findJourneyForPantheon(journeys, story.pantheonId);
   // Eligibility (pickStoryOfTheWeek) guarantees these are present.
   const summary = withoutEmDashes(story.summary ?? "");
-  // keyExcerpts are the catalog's own retelling, never a translated quotation.
-  const excerpt = withoutEmDashes(story.keyExcerpts ?? "");
+  // The catalog's own retelling (never a translated quotation): the opening
+  // paragraph of the narrative, or the key excerpt when there is none.
+  const excerpt = withoutEmDashes(
+    openingParagraph(story.fullNarrative) ?? story.keyExcerpts ?? "",
+  );
   const prompt = reflectionPrompt(story.moralThemes ?? []);
+  const notice = noticeLine(citation);
+  const inClass = withoutEmDashes(
+    classPrompt(story.title, story.moralThemes ?? []),
+  );
+  const relatedStory = findRelatedStory(story, stories);
+  const relatedPath = relatedStory ? `/stories/${relatedStory.slug}` : null;
   const storyPath = `/stories/${story.slug}`;
   const journeyPath = journey ? `/journeys/${journey.slug}` : null;
   const campaign = `digest-${isoWeekKey(date)}`;
@@ -211,6 +271,7 @@ export function buildWeeklyDigest(
   const journeyUrl = journeyPath
     ? tag(`${DIGEST_BASE_URL}${journeyPath}`)
     : null;
+  const relatedUrl = relatedPath ? tag(`${DIGEST_BASE_URL}${relatedPath}`) : null;
   const supportUrl = tag(SUPPORT_URL);
   const postalAddress = options.postalAddress?.trim() || null;
   const subject = `The weekly myth: ${story.title}`;
@@ -220,11 +281,16 @@ export function buildWeeklyDigest(
     `<p style="font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:#78350f">Mythos Atlas · The weekly myth</p>`,
     `<h1 style="font-size:1.6rem;margin:0.25rem 0 1rem">${escapeHtml(story.title)}</h1>`,
     `<p>${escapeHtml(summary)}</p>`,
-    `<div style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #b45309">${escapeHtml(excerpt)}<br><span style="font-size:0.85rem;color:#57534e">Retold from: ${escapeHtml(citation)}</span></div>`,
+    `<div style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #b45309"><span style="font-size:0.85rem;color:#57534e">Our retelling</span><br>${escapeHtml(excerpt)}</div>`,
+    notice ? `<p><strong>What to notice:</strong> ${escapeHtml(notice)}</p>` : "",
     `<p><strong>To think about:</strong> ${escapeHtml(prompt)}</p>`,
+    `<p><strong>In class:</strong> ${escapeHtml(inClass)}</p>`,
     `<p><a href="${escapeHtml(storyUrl)}">Read the full story and its sources</a></p>`,
     journey && journeyUrl
       ? `<p><a href="${escapeHtml(journeyUrl)}">Walk a journey: ${escapeHtml(journey.title)}</a></p>`
+      : "",
+    relatedStory && relatedUrl
+      ? `<p><a href="${escapeHtml(relatedUrl)}">Read next: ${escapeHtml(relatedStory.title)}</a></p>`
       : "",
     '<hr style="border:0;border-top:1px solid #d6d3d1;margin:1.5rem 0">',
     `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace(SUPPORT_LINK_TEXT, `<a href="${escapeHtml(supportUrl)}">${SUPPORT_LINK_TEXT}</a>`)}</p>`,
@@ -244,14 +310,21 @@ export function buildWeeklyDigest(
     "",
     summary,
     "",
+    "Our retelling:",
     excerpt,
-    `Retold from: ${citation}`,
+    "",
+    notice ? `What to notice: ${notice}` : "",
     "",
     `To think about: ${prompt}`,
+    "",
+    `In class: ${inClass}`,
     "",
     `Read the full story and its sources: ${storyUrl}`,
     journey && journeyUrl
       ? `Walk a journey, ${journey.title}: ${journeyUrl}`
+      : "",
+    relatedStory && relatedUrl
+      ? `Read next, ${relatedStory.title}: ${relatedUrl}`
       : "",
     "",
     "--",
@@ -278,6 +351,12 @@ export function buildWeeklyDigest(
       excerpt,
       citation,
       prompt,
+      notice,
+      inClass,
+      related:
+        relatedStory && relatedPath
+          ? { title: relatedStory.title, path: relatedPath }
+          : null,
       storyPath,
       journey:
         journey && journeyPath
