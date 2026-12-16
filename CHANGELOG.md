@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.1](https://github.com/forbiddenlink/mythos/compare/v1.29.0...v1.29.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** patch vite and semver advisories ([#433](https://github.com/forbiddenlink/mythos/issues/433)) ([eaf96ee](https://github.com/forbiddenlink/mythos/commit/eaf96ee3d22cbdeeba625f146571c3916c10d536))
+
 ## [1.29.0](https://github.com/forbiddenlink/mythos/compare/v1.28.3...v1.29.0) (2026-12-14)
 
 
