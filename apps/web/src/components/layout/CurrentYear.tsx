@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 
 /**
  * The footer is prerendered, so a server-side `new Date()` freezes at build
@@ -8,9 +8,6 @@ import { useEffect, useState } from "react";
  * the browser so a deploy-free New Year does not leave last year's date.
  */
 export function CurrentYear({ buildYear }: { buildYear: number }) {
-  const [year, setYear] = useState(buildYear);
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
-  return <>{year}</>;
+  const hydrated = useHydrated();
+  return <>{hydrated ? new Date().getFullYear() : buildYear}</>;
 }

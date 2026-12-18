@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { RelationshipQuizCard } from "@/components/quiz/RelationshipQuizCard";
@@ -40,7 +40,7 @@ import {
 import { useProgress } from "@/hooks/use-progress";
 import type { QuizDeity as Deity } from "@/lib/relationship-quiz";
 import { quizResultPath, shareOrCopy } from "@/lib/quiz-share";
-import { readHighScore, writeHighScore } from "@/lib/quiz-high-score";
+import { useHighScore } from "@/lib/quiz-high-score";
 
 interface QuizState {
   questions: RelationshipQuestion[];
@@ -79,7 +79,9 @@ export function RelationshipQuizPageClient({
   const [useTimer, setUseTimer] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
   const [quizState, setQuizState] = useState<QuizState | null>(null);
-  const [highScore, setHighScore] = useState(0);
+  const [highScore, saveHighScore] = useHighScore(
+    "mythos_relationship_quiz_highscore",
+  );
   const [copied, setCopied] = useState(false);
 
   const { recordQuizScore, unlockAchievement, progress } = useProgress();
@@ -90,12 +92,6 @@ export function RelationshipQuizPageClient({
   const sharedDifficulty = searchParams.get("difficulty") as Difficulty | null;
   const isSharedResult = sharedScore !== null && sharedTotal !== null;
 
-  // Load high score
-  useEffect(() => {
-    const saved = readHighScore("mythos_relationship_quiz_highscore");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate high score from localStorage
-    if (saved) setHighScore(saved);
-  }, []);
   const deities = deitiesData as Deity[];
   const relationships = relationshipsData as Relationship[];
 
@@ -157,8 +153,7 @@ export function RelationshipQuizPageClient({
 
       // Update high score
       if (finalScore > highScore) {
-        setHighScore(finalScore);
-        writeHighScore("mythos_relationship_quiz_highscore", finalScore);
+        saveHighScore(finalScore);
       }
 
       // Record quiz score
@@ -190,6 +185,7 @@ export function RelationshipQuizPageClient({
     difficulty,
     useTimer,
     highScore,
+    saveHighScore,
     recordQuizScore,
     unlockAchievement,
   ]);

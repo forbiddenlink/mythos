@@ -24,7 +24,7 @@ import {
   type QuickQuizQuestion,
 } from "@/lib/quick-quiz";
 import { shareOrCopy } from "@/lib/quiz-share";
-import { readHighScore, writeHighScore } from "@/lib/quiz-high-score";
+import { useHighScore } from "@/lib/quiz-high-score";
 
 interface QuickQuizPageClientProps {
   deitiesData: QuickQuizDeity[];
@@ -38,7 +38,9 @@ export function QuickQuizPageClient({
   );
   const [timeLeft, setTimeLeft] = useState(60);
   const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(0);
+  const [storedHighScore, saveHighScore] = useHighScore(
+    "mythos_quick_quiz_highscore",
+  );
   const [question, setQuestion] = useState<QuickQuizQuestion | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -54,6 +56,9 @@ export function QuickQuizPageClient({
 
   const progressContext = useContext(ProgressContext);
   const { checkAchievements } = useAchievements();
+  // The progress record wins when it has a score; otherwise use local storage.
+  const highScore =
+    progressContext?.progress.quickQuizHighScore || storedHighScore;
 
   useEffect(() => {
     // The recovery field can appear below the fold on phones. Move focus to
@@ -66,17 +71,6 @@ export function QuickQuizPageClient({
       field.scrollIntoView({ block: "center", behavior: "instant" });
     }
   }, [manualShare]);
-
-  // Load high score from progress context or localStorage
-  useEffect(() => {
-    if (progressContext?.progress.quickQuizHighScore) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate high score from progress context
-      setHighScore(progressContext.progress.quickQuizHighScore);
-    } else {
-      const saved = readHighScore("mythos_quick_quiz_highscore");
-      if (saved > 0) setHighScore(saved);
-    }
-  }, [progressContext?.progress.quickQuizHighScore]);
 
   const nextQuestion = useCallback(() => {
     const next = generateQuickQuizQuestion(deitiesData);
@@ -141,9 +135,8 @@ export function QuickQuizPageClient({
       setGameState("finished");
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
       if (score > highScore) {
-        setHighScore(score);
+        saveHighScore(score);
         setIsNewHighScore(true);
-        writeHighScore("mythos_quick_quiz_highscore", score);
         // Save to progress context for achievements
         if (progressContext) {
           progressContext.updateQuickQuizHighScore(score);
@@ -160,6 +153,7 @@ export function QuickQuizPageClient({
     timeLeft,
     score,
     highScore,
+    saveHighScore,
     progressContext,
     checkAchievements,
   ]);

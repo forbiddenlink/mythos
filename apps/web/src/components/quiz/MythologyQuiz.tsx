@@ -26,7 +26,7 @@ import { QuizRetentionSurvey } from "@/components/quiz/QuizRetentionSurvey";
 import { SupportNudge } from "@/components/support/SupportNudge";
 import { trackEvent } from "@/lib/analytics/events";
 import { quizResultPath } from "@/lib/quiz-share";
-import { readHighScore, writeHighScore } from "@/lib/quiz-high-score";
+import { useHighScore } from "@/lib/quiz-high-score";
 import { useProgress } from "@/hooks/use-progress";
 import { useReview } from "@/providers/review-provider";
 import { quizLearnMore } from "@/lib/quiz-learn-more";
@@ -119,18 +119,11 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
   const startedQuiz = useRef(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [score, setScore] = useState(0);
-  const [highScore, setHighScore] = useState(0);
+  const [highScore, saveHighScore] = useHighScore("mythos_quiz_highscore");
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [quizCompleted, setQuizCompleted] = useState(false);
   const [questions, setQuestions] = useState<Question[]>([]);
-
-  // Load high score
-  useEffect(() => {
-    const saved = readHighScore("mythos_quiz_highscore");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate high score from localStorage
-    if (saved) setHighScore(saved);
-  }, []);
 
   useEffect(() => {
     if (!quizCompleted || recordedCompletion.current) return;
@@ -348,8 +341,7 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
       const newScore = score + 1;
       setScore(newScore);
       if (newScore > highScore) {
-        setHighScore(newScore);
-        writeHighScore("mythos_quiz_highscore", newScore);
+        saveHighScore(newScore);
       }
     }
   };
