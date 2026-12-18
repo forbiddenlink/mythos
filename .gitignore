@@ -10,8 +10,6 @@ build/
 # Turborepo
 .turbo/
 
-# Rust build output (apps/api)
-apps/api/target/
 
 # Environment variables
 .env
