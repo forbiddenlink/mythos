@@ -92,6 +92,10 @@ const ANSWER_GUIDE_LINKS: Record<
       label: "Greek gods family tree",
     },
     {
+      href: "/family-tree",
+      label: "Interactive family tree",
+    },
+    {
       href: "/guides/greek-roman-gods-chart",
       label: "Greek and Roman gods chart",
     },
