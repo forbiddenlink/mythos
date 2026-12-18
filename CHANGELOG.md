@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.0](https://github.com/forbiddenlink/mythos/compare/v1.29.1...v1.30.0) (2026-12-18)
+
+
+### Features
+
+* **pantheons:** link Greek hub to interactive family tree ([#435](https://github.com/forbiddenlink/mythos/issues/435)) ([f79d3d9](https://github.com/forbiddenlink/mythos/commit/f79d3d9708c3256af5f376dc62a5d2fda819cab9))
+
 ## [1.29.1](https://github.com/forbiddenlink/mythos/compare/v1.29.0...v1.29.1) (2026-12-16)
 
 
