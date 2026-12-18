@@ -14,7 +14,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 // PWA is disabled - next-pwa can cause service worker initialization errors
 // If PWA is needed in the future, requires careful service worker configuration
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept as a no-op placeholder for re-enabling PWA
 const withPWA = (config: NextConfig) => config;
 
 const nextConfig: NextConfig = {

@@ -115,7 +115,9 @@ From `apps/web/.env.example`:
 
 ## Gotchas
 
-- The `src/lib/schemas.ts` Zod contracts and `src/types/Entity.ts` interfaces must be kept in sync.
+- The `src/lib/schemas.ts` Zod contracts and `src/types/Entity.ts` interfaces must be kept in sync. They already differ in a few keys; `src/__tests__/types/entity-schema-sync.test.ts` lists them and fails `tsc` on any new one-sided key.
+- `react-hooks/set-state-in-effect` is an ESLint error. Do not read `localStorage` or browser APIs in an effect to seed state; use `useLocalStorageState` (`src/hooks/use-local-storage-state.ts`) or `useSyncExternalStore`.
+- For a tradition count in copy, use `getTraditionCount()`, not `pantheons.length`: the African overview record is a collection, not a tradition.
 - Analytics events are a closed set in `src/lib/analytics/events.ts`, validated at runtime on both client and server. Add the name there first or the event is dropped. See `docs/analytics.md`.
 - Use the configured `pnpm --filter web build` webpack pipeline; next-pwa is not active.
 - The anonymous daily count (`/api/count`, `src/lib/server/daily-count-store.ts`) runs without cookie consent because it stores only per-day totals. It must stay that way: no address, User-Agent, path or identifier may be read or stored there, and its counter list is closed. `/privacy` promises this. See `docs/analytics.md`.

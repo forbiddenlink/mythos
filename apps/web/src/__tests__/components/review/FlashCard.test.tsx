@@ -26,7 +26,7 @@ vi.mock("next/image", () => ({
     ...props
   }: ImgHTMLAttributes<HTMLImageElement> & { fill?: boolean }) => (
     // Intentional <img> in test mock (not Next/Image)
-    // eslint-disable-next-line @next/next/no-img-element
+    // eslint-disable-next-line @next/next/no-img-element -- test mock of next/image
     <img src={src} alt={alt} {...props} />
   ),
 }));

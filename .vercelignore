@@ -33,7 +33,6 @@ design-research
 functional-review
 visual-assets
 apps/web/visual/__screenshots__
-apps/api
 apps/web/public/csp-manifest.json
 /*.png
 /*.jpg

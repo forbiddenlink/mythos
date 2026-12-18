@@ -265,7 +265,7 @@ export function ProgressProvider({
       // eslint-disable-next-line react-hooks/immutability -- updateStreak runs once after mount; the compiler's ordering check is a false positive
       updateStreak();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when mount flips, not on every updateStreak identity change
   }, [mounted]);
 
   // Cross-tab sync: re-read from localStorage when another tab updates it

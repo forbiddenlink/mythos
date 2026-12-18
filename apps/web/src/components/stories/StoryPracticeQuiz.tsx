@@ -101,14 +101,8 @@ export function StoryPracticeQuiz({
           <Button
             type="button"
             onClick={generate}
-            // @ts-expect-error status narrowed but kept for guard
-            disabled={status === "loading"}
             className="h-auto min-h-9 gap-2 whitespace-normal py-2 text-left"
           >
-            {/* @ts-expect-error status narrowed but kept for guard */}
-            {status === "loading" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : null}
             Generate quiz from “{storyTitle}”
           </Button>
           {status === "error" && errorMessage ? (
