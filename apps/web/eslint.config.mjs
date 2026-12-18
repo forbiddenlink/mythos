@@ -25,7 +25,7 @@ const eslintConfig = defineConfig([
             "Not supported in older browsers. Use [...arr].sort()/reverse()/splice() instead.",
         },
       ],
-      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/set-state-in-effect": "error",
       "react-hooks/immutability": "warn",
       "react-hooks/purity": "warn",
       "react-hooks/preserve-manual-memoization": "off",
