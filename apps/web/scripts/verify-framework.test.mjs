@@ -65,6 +65,7 @@ test("an aborted requester cannot strand a shared internal image fetch", async (
   const require = createRequire(resolve("apps/web/package.json"));
   const { fetchInternalImage } = require("next/dist/server/image-optimizer");
   const { serveStatic } = require("next/dist/server/serve-static");
+  const { imageConfigDefault } = require("next/dist/shared/lib/image-config");
   const socket = new PassThrough();
   socket.destroy();
   let timer;
@@ -74,9 +75,9 @@ test("an aborted requester cannot strand a shared internal image fetch", async (
         "/deities/zeus.jpg",
         { method: "GET", socket },
         {},
-        20 * 1024 * 1024,
         (req, res) =>
           serveStatic(req, res, resolve("apps/web/public/deities/zeus.jpg")),
+        { ...imageConfigDefault, maximumResponseBody: 20 * 1024 * 1024 },
       ),
       new Promise((_, reject) => {
         timer = setTimeout(
