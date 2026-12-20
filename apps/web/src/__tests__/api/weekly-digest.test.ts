@@ -7,6 +7,7 @@ import {
   type DigestLock,
 } from "@/lib/newsletter-broadcast";
 import { DEFAULT_RESEND_SEGMENT_ID } from "@/lib/newsletter";
+import { logger } from "@/lib/logger";
 import { buildWeeklyDigest, type DigestStory } from "@/lib/newsletter-digest";
 
 const NOW = new Date("2026-10-12T13:00:00Z"); // 2026-W42
@@ -104,6 +105,34 @@ function handle(
 }
 
 describe("weekly digest cron auth and config", () => {
+  it("returns a sanitized failure and reports a thrown provider error", async () => {
+    const client = fakeClient();
+    client.broadcasts.list.mockRejectedValueOnce(
+      new Error("private request details"),
+    );
+    const report = vi.spyOn(logger, "error").mockImplementation(() => {});
+
+    try {
+      const { response } = handle(req("Bearer s3cret"), client);
+      const result = await response;
+      expect(result.status).toBe(502);
+      expect(await result.json()).toEqual({
+        ok: false,
+        reason: "delivery_job_failed",
+      });
+      expect(report).toHaveBeenCalledWith(
+        "[weekly digest] delivery job threw",
+        {
+          route: "/api/cron/weekly-digest",
+          status: 502,
+        },
+      );
+      expect(client.broadcasts.send).not.toHaveBeenCalled();
+    } finally {
+      report.mockRestore();
+    }
+  });
+
   it("does not build a delivery client without a configured shared lock", async () => {
     const client = fakeClient();
     const createClient = vi.fn(() => client);
@@ -337,7 +366,10 @@ describe("weekly digest run", () => {
     it("refuses a draft that carries a different, older address", async () => {
       const client = fakeClient(drafts, savedBodies("1 Old Rd, Elsewhere"));
       const result = await run(client);
-      expect(result).toMatchObject({ status: "blocked", reason: "stale_draft_footer" });
+      expect(result).toMatchObject({
+        status: "blocked",
+        reason: "stale_draft_footer",
+      });
       expect(client.broadcasts.send).not.toHaveBeenCalled();
     });
 
@@ -373,7 +405,10 @@ describe("weekly digest run", () => {
 
     it("sends a draft whose bodies carry the current address", async () => {
       const client = fakeClient(drafts);
-      expect(await run(client)).toMatchObject({ status: "sent", id: "bc_draft" });
+      expect(await run(client)).toMatchObject({
+        status: "sent",
+        id: "bc_draft",
+      });
       expect(client.broadcasts.send).toHaveBeenCalledWith("bc_draft");
     });
 
@@ -461,7 +496,9 @@ describe("weekly digest run", () => {
       expect(fresh.broadcasts.send).not.toHaveBeenCalled();
     }
 
-    const drafted = fakeClient([{ id: "bc_draft", name: NAME, status: "draft" }]);
+    const drafted = fakeClient([
+      { id: "bc_draft", name: NAME, status: "draft" },
+    ]);
     const existing = await runWeeklyDigest({ ...base, client: drafted });
     expect(existing).toMatchObject({ status: "blocked", id: "bc_draft" });
     expect(drafted.broadcasts.send).not.toHaveBeenCalled();

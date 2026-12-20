@@ -153,15 +153,18 @@ function useLabelDeclutter({
 function usePageScrollPassthrough() {
   const canvas = useThree((state) => state.gl.domElement);
   useEffect(() => {
-    canvas.style.touchAction = "pan-y";
     const wrapper = canvas.parentElement;
     if (!wrapper) return;
+    const previousTouchAction = canvas.style.touchAction;
+    canvas.style.setProperty("touch-action", "pan-y");
     const onWheel = (event: WheelEvent) => {
       if (!event.ctrlKey && !event.metaKey) event.stopPropagation();
     };
     wrapper.addEventListener("wheel", onWheel, { capture: true });
-    return () =>
+    return () => {
       wrapper.removeEventListener("wheel", onWheel, { capture: true });
+      canvas.style.setProperty("touch-action", previousTouchAction);
+    };
   }, [canvas]);
 }
 

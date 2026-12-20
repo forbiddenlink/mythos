@@ -77,7 +77,7 @@ export function InteractiveStoriesBanner({
                 <span className="font-semibold text-parchment">
                   {featured.title}.
                 </span>{" "}
-                {featured.description} Your choices decide the ending.
+                {featured.description}
               </p>
             </div>
 

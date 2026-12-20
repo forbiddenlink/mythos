@@ -54,17 +54,30 @@ export default function GreekVsNorseUnitPage() {
             >
               ← Back to resources for teachers
             </Link>
-            <p className="type-meta text-muted-foreground">
-              A4 or US Letter · free, no sign-up · the answer key starts on its
-              own page, so print pages 1 to the key for students
-            </p>
+            <nav aria-label="Unit sections" className="flex flex-wrap gap-x-5">
+              <a
+                href="#student-handout"
+                className="inline-flex min-h-11 items-center type-ui text-gold-text underline underline-offset-4"
+              >
+                Student handout
+              </a>
+              <a
+                href="#unit-key"
+                className="inline-flex min-h-11 items-center type-ui text-gold-text underline underline-offset-4"
+              >
+                Teacher answer key
+              </a>
+            </nav>
           </div>
           <PrintButton label="Print unit" />
         </div>
       </div>
 
       <div className="worksheet mx-auto mt-8 max-w-[52rem] bg-white px-6 py-10 font-body text-[#1b1a17] shadow-xl shadow-black/10 ring-1 ring-black/5 sm:px-12 sm:py-14 md:mt-12 print:mt-0 print:max-w-none print:px-0 print:py-0 print:shadow-none print:ring-0">
-        <header className="border-b-2 border-[#1b1a17] pb-4">
+        <header
+          id="student-handout"
+          className="scroll-mt-24 border-b-2 border-[#1b1a17] pb-4"
+        >
           <p className="font-sans text-xs font-medium uppercase tracking-[0.2em] text-[#55524a] print:text-black">
             Mythos Atlas · Classroom unit · Grades 6 to 12
           </p>
@@ -263,7 +276,7 @@ export default function GreekVsNorseUnitPage() {
           className="worksheet-answer-key mt-16 border-t-2 border-dashed border-[#1b1a17]/50 pt-8 print:mt-0 print:border-0 print:pt-0"
           aria-labelledby="unit-key"
         >
-          <h2 id="unit-key" className="font-serif text-2xl">
+          <h2 id="unit-key" className="scroll-mt-24 font-serif text-2xl">
             Answer key (teachers)
           </h2>
           <ol className="mt-4 space-y-2 text-sm">

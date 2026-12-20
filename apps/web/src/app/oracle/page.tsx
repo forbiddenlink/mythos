@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { generateBaseMetadata } from "@/lib/metadata";
 import { isOracleEnabled } from "@/lib/oracle/availability";
 import { OracleConsult } from "@/components/oracle/OracleConsult";
@@ -70,8 +71,21 @@ export default function OraclePage() {
                 The Oracle sleeps
               </p>
               <p className="mt-3 text-parchment/80">
-                No prophecies are being given at this hour. The reference pages,
-                family trees, and readings await you in the meantime.
+                Oracle chat is currently unavailable. You can still{" "}
+                <Link
+                  href="/stories"
+                  className="text-gold-light underline underline-offset-4"
+                >
+                  read a myth
+                </Link>{" "}
+                or{" "}
+                <Link
+                  href="/sources"
+                  className="text-gold-light underline underline-offset-4"
+                >
+                  browse its sources
+                </Link>
+                .
               </p>
             </div>
           )}

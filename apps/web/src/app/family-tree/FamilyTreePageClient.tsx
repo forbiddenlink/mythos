@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { RelationshipPathExplorer } from "@/components/family-tree/RelationshipPathExplorer";
+import { useCatalogState } from "@/hooks/useCatalogState";
 import type { ConnectionRelationship } from "@/lib/relationship-path";
 import { GitBranch } from "lucide-react";
 import { MythosMark } from "@/components/icons/mythos-marks";
@@ -72,7 +74,8 @@ interface FamilyTreePageClientProps {
   })[];
 }
 
-type ViewMode = "hierarchical" | "network" | "connection";
+const VIEW_MODES = ["hierarchical", "network", "connection"] as const;
+type ViewMode = (typeof VIEW_MODES)[number];
 
 export function FamilyTreePageClient({
   pantheonsData,
@@ -80,9 +83,34 @@ export function FamilyTreePageClient({
   relationshipsData,
 }: Readonly<FamilyTreePageClientProps>) {
   const selectId = useId();
-  const [viewMode, setViewMode] = useState<ViewMode>("hierarchical");
-  const [selectedPantheon, setSelectedPantheon] =
-    useState<string>("greek-pantheon");
+  const pantheonIds = pantheonsData.map(({ id }) => id);
+  const defaultPantheon = pantheonIds.includes("greek-pantheon")
+    ? "greek-pantheon"
+    : (pantheonIds[0] ?? "");
+  const [selectedPantheon, setSelectedPantheon] = useCatalogState(
+    "pantheon",
+    defaultPantheon,
+    pantheonIds,
+    false,
+  );
+  const [viewMode, setViewMode] = useCatalogState<ViewMode>(
+    "view",
+    "hierarchical",
+    VIEW_MODES,
+    false,
+  );
+  const [figureId, setFigureId] = useCatalogState(
+    "figure",
+    "",
+    undefined,
+    false,
+  );
+
+  const changePantheon = (id: string) => {
+    if (id === selectedPantheon) return;
+    setFigureId("");
+    setSelectedPantheon(id);
+  };
 
   const { deities, relationships } = useMemo(() => {
     const filteredDeities = deitiesData.filter(
@@ -100,6 +128,9 @@ export function FamilyTreePageClient({
   const pantheonName =
     pantheonsData.find((p) => p.id === selectedPantheon)?.name ?? "";
 
+  const focusFigure = deities.find((deity) => deity.id === figureId);
+  const treeKey = `${selectedPantheon}:${focusFigure?.id ?? ""}`;
+
   return (
     <div>
       <ToolToolbar label="Family tree controls">
@@ -110,7 +141,7 @@ export function FamilyTreePageClient({
           >
             Pantheon
           </label>
-          <Select value={selectedPantheon} onValueChange={setSelectedPantheon}>
+          <Select value={selectedPantheon} onValueChange={changePantheon}>
             <SelectTrigger
               id={selectId}
               aria-label="Pantheon"
@@ -166,6 +197,19 @@ export function FamilyTreePageClient({
         </p>
       </ToolToolbar>
 
+      {focusFigure ? (
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 type-ui text-muted-foreground">
+          <span>Starting figure: {focusFigure.name}</span>
+          <button
+            type="button"
+            onClick={() => setFigureId("")}
+            className="min-h-11 text-gold-text underline underline-offset-4"
+          >
+            Clear starting figure
+          </button>
+        </p>
+      ) : null}
+
       <div className="mt-5">
         {deities.length === 0 ? (
           <div className="flex h-96 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border text-center">
@@ -176,21 +220,48 @@ export function FamilyTreePageClient({
           </div>
         ) : viewMode === "connection" ? (
           <RelationshipPathExplorer
-            key={selectedPantheon}
+            key={treeKey}
             deities={deities}
             relationships={relationships}
+            startingFigureId={focusFigure?.id}
           />
+        ) : relationships.length === 0 ? (
+          <section
+            aria-labelledby="recorded-figures"
+            className="rounded-lg border border-border p-5 sm:p-6"
+          >
+            <h2 id="recorded-figures" className="type-h3">
+              Recorded figures
+            </h2>
+            <p className="mt-2 type-ui text-muted-foreground">
+              The atlas has no recorded relationships for these figures yet.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              {deities.map((deity) => (
+                <li key={deity.id}>
+                  <Link
+                    href={`/deities/${deity.slug}`}
+                    className="inline-flex min-h-11 items-center text-gold-text underline underline-offset-4"
+                  >
+                    {deity.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : viewMode === "hierarchical" ? (
           <EnhancedFamilyTree
-            key={selectedPantheon}
+            key={treeKey}
             deities={deities}
             relationships={relationships}
+            focusDeityId={focusFigure?.id}
           />
         ) : (
           <FamilyTreeVisualization
-            key={selectedPantheon}
+            key={treeKey}
             deities={deities}
             relationships={relationships}
+            focusDeityId={focusFigure?.id}
           />
         )}
       </div>
