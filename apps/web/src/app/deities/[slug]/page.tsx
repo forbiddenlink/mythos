@@ -502,6 +502,7 @@ export default async function DeityPage({ params }: PageProps) {
                 <DeityFamilyTree
                   deityId={deity.id}
                   deityName={deity.name}
+                  pantheonId={deity.pantheonId}
                   deities={familyTreeDeities}
                   relationships={familyTreeRelationships}
                 />

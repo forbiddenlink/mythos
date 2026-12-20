@@ -170,7 +170,19 @@ export default function GreekRomanGodsChartGuide() {
           title="Greek gods and their Roman names"
           intro={`${rows.length} pairs the atlas documents, in the order of the Greek pantheon's roster. Domains come from each deity's entry.`}
         >
-          <div className="overflow-x-auto print:overflow-visible">
+          <p
+            id="chart-scroll-help"
+            className="mb-2 type-ui text-muted-foreground xl:sr-only print:hidden"
+          >
+            Scroll sideways to see every column.
+          </p>
+          <div
+            role="region"
+            aria-label="Greek and Roman gods chart"
+            aria-describedby="chart-scroll-help"
+            tabIndex={0}
+            className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold print:overflow-visible"
+          >
             <table className="w-full min-w-[52rem] border-collapse text-left print:min-w-0 print:text-sm">
               <caption className="sr-only">
                 Greek gods, their Roman counterparts, the domains they share,

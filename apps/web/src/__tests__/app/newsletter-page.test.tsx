@@ -14,5 +14,6 @@ describe("/newsletter", () => {
     expect(screen.queryByText(/just below/)).toBeNull();
     const form = screen.getByTestId("newsletter-newsletter_page");
     expect(form.querySelector('a[href="/newsletter"]')).toBeNull();
+    expect(form.closest("#newsletter-signup")).toBeInTheDocument();
   });
 });

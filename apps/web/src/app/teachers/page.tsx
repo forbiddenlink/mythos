@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EntityCard, EntityGrid } from "@/components/entities/EntityCard";
+import { EGYPTIAN_UNIT_PATH } from "@/lib/classroom-unit-egyptian";
+import { UNIT_PATH } from "@/lib/classroom-unit";
 import { AboutThisPage } from "@/components/layout/about-this-page";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
@@ -35,18 +37,22 @@ export const metadata: Metadata = generateBaseMetadata({
   ],
 });
 
-/** Classroom tools that already exist elsewhere on the site. */
+const CLASSROOM_UNITS = [
+  {
+    title: "Greek vs Norse mythology",
+    href: UNIT_PATH,
+    description:
+      "Compare how Greek and Norse stories explain creation, divine power and the fate of the world.",
+  },
+  {
+    title: "Egyptian gods and the afterlife",
+    href: EGYPTIAN_UNIT_PATH,
+    description:
+      "Trace the story of Osiris and the weighing of the heart through two readings and a source activity.",
+  },
+] as const;
+
 const TOOLS = [
-  {
-    title: "Greek vs Norse unit",
-    href: "/teachers/greek-vs-norse",
-    body: "A printable classroom unit with learning goals, a comparison table, two short readings, ten questions and an answer key. Free, with no sign-up.",
-  },
-  {
-    title: "Egyptian gods and the afterlife unit",
-    href: "/teachers/egyptian-gods-afterlife",
-    body: "A printable 45-minute lesson on Osiris, Isis and the weighing of the heart, with a source-detective activity, two short readings, ten questions and an answer key. Free, with no sign-up.",
-  },
   {
     title: "Quizzes",
     href: "/quiz",
@@ -122,6 +128,12 @@ export default function TeachersPage() {
           className="mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4"
         >
           <a
+            href="#teachers-units"
+            className="inline-flex min-h-11 items-center text-gold-text underline underline-offset-4"
+          >
+            Lesson units
+          </a>
+          <a
             href="#teachers-worksheets"
             className="inline-flex min-h-11 items-center text-gold-text underline underline-offset-4"
           >
@@ -148,6 +160,30 @@ export default function TeachersPage() {
             </a>
           )}
         </nav>
+        <section aria-labelledby="teachers-units" className="mb-14">
+          <h2 id="teachers-units" className="page-section-title scroll-mt-24">
+            Lesson units
+          </h2>
+          <p className="mt-2 max-w-prose text-muted-foreground">
+            Printable readings, questions and answer keys for grades 6 to 12.
+          </p>
+          <ul className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+            {CLASSROOM_UNITS.map((unit) => (
+              <li key={unit.href} className="border-t border-border pt-4">
+                <h3 className="font-serif text-xl font-semibold">
+                  <Link
+                    href={unit.href}
+                    className="inline-flex min-h-11 items-center underline decoration-gold/40 underline-offset-4 hover:decoration-current"
+                  >
+                    {unit.title}
+                  </Link>
+                </h3>
+                <p className="text-muted-foreground">{unit.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="teachers-worksheets" className="mb-14">
           <h2
             id="teachers-worksheets"

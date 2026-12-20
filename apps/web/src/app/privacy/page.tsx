@@ -187,9 +187,10 @@ export default function PrivacyPolicyPage() {
         <h2>AI features (Oracle)</h2>
         <p>
           When you use the Oracle chat, your prompts and relevant encyclopedia
-          excerpts are sent to Anthropic (Claude) to generate answers. We also
-          use your IP address for rate limiting. Do not paste sensitive personal
-          data into the Oracle. Answers are AI-generated and may be wrong.
+          excerpts are sent to Anthropic or Groq, depending on the configured
+          provider, to generate answers. We also use your IP address for rate
+          limiting. Keep personal details out of your prompts. AI-generated
+          answers can contain mistakes.
         </p>
       </section>
 
@@ -222,7 +223,7 @@ export default function PrivacyPolicyPage() {
           <li>Vercel - Hosting and analytics</li>
           <li>PostHog - Product analytics and session replay</li>
           <li>Sentry - Error tracking and monitoring</li>
-          <li>Anthropic - AI features (Oracle)</li>
+          <li>Anthropic and Groq - AI features (Oracle)</li>
           <li>Stripe - Optional support payments through a hosted checkout</li>
           <li>Resend - The optional weekly myth email digest</li>
           <li>

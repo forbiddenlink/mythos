@@ -18,6 +18,7 @@ import {
   type DigestStory,
 } from "@/lib/newsletter-digest";
 import { noStoreJson as json } from "@/lib/http/no-store-json";
+import { logger } from "@/lib/logger";
 import { bearerMatches } from "@/lib/server/cron-auth";
 
 interface ResendResponse<T> {
@@ -283,20 +284,42 @@ export async function handleWeeklyDigestRequest(
   const lock = deps.createLock(env);
   if (!lock) return json({ ok: false, reason: "not_configured" }, 501);
 
-  const result = await runWeeklyDigest({
-    client: deps.createClient(apiKey),
-    lock,
-    stories: deps.stories,
-    journeys: deps.journeys,
-    now: deps.now,
-    segmentId: env.RESEND_SEGMENT_ID?.trim() || DEFAULT_RESEND_SEGMENT_ID,
-    from,
-    send: env.NEWSLETTER_DIGEST_SEND === "true",
-    postalAddress: getNewsletterPostalAddress(env),
-  });
+  const route = "/api/cron/weekly-digest";
+  let result: DigestRunResult;
+  try {
+    result = await runWeeklyDigest({
+      client: deps.createClient(apiKey),
+      lock,
+      stories: deps.stories,
+      journeys: deps.journeys,
+      now: deps.now,
+      segmentId: env.RESEND_SEGMENT_ID?.trim() || DEFAULT_RESEND_SEGMENT_ID,
+      from,
+      send: env.NEWSLETTER_DIGEST_SEND === "true",
+      postalAddress: getNewsletterPostalAddress(env),
+    });
+  } catch {
+    // Client exceptions may contain provider request details. Keep them out of
+    // the response and error reports.
+    logger.error("[weekly digest] delivery job threw", { route, status: 502 });
+    return json({ ok: false, reason: "delivery_job_failed" }, 502);
+  }
 
-  // A blocked send answers 412 so the cron run shows as failed, not green.
-  const status =
-    result.status === "error" ? 502 : result.status === "blocked" ? 412 : 200;
-  return json({ ok: status === 200, ...result }, status);
+  if (result.status === "error") {
+    logger.error("[weekly digest] delivery step failed", {
+      route,
+      op: result.step,
+      status: 502,
+    });
+    return json({ ok: false, ...result }, 502);
+  }
+  if (result.status === "blocked") {
+    logger.error("[weekly digest] send blocked", {
+      route,
+      op: result.reason,
+      status: 412,
+    });
+    return json({ ok: false, ...result }, 412);
+  }
+  return json({ ok: true, ...result }, 200);
 }

@@ -12,17 +12,25 @@ import {
 export function RelationshipPathExplorer({
   deities,
   relationships,
+  startingFigureId,
 }: Readonly<{
   deities: readonly ConnectionFigure[];
   relationships: readonly ConnectionRelationship[];
+  startingFigureId?: string;
 }>) {
   const selectId = useId();
   const figures = useMemo(
     () => [...deities].sort((a, b) => a.name.localeCompare(b.name)),
     [deities],
   );
-  const [fromId, setFromId] = useState(figures[0]?.id ?? "");
-  const [toId, setToId] = useState(figures[1]?.id ?? figures[0]?.id ?? "");
+  const [fromId, setFromId] = useState(
+    figures.find((figure) => figure.id === startingFigureId)?.id ??
+      figures[0]?.id ??
+      "",
+  );
+  const [toId, setToId] = useState(
+    () => figures.find((figure) => figure.id !== fromId)?.id ?? fromId,
+  );
   const byId = useMemo(
     () => new Map(figures.map((figure) => [figure.id, figure])),
     [figures],

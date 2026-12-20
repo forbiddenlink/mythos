@@ -92,7 +92,7 @@ const ANSWER_GUIDE_LINKS: Record<
       label: "Greek gods family tree",
     },
     {
-      href: "/family-tree",
+      href: "/family-tree?pantheon=greek-pantheon",
       label: "Interactive family tree",
     },
     {
@@ -111,6 +111,10 @@ const ANSWER_GUIDE_LINKS: Record<
     },
   ],
   norse: [
+    {
+      href: "/family-tree?pantheon=norse-pantheon",
+      label: "Interactive family tree",
+    },
     {
       href: "/guides/valhalla-vs-folkvangr",
       label: "Valhalla vs Folkvangr",

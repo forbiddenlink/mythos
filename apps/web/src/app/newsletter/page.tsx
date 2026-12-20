@@ -83,12 +83,16 @@ export default function NewsletterPage() {
             A sample issue is not available right now.
           </p>
         )}
-        <NewsletterSignup
-          placement="newsletter_page"
-          className="mt-10 border-t border-border pt-6"
-          title="Get the next issue"
-          description="One email a week: one myth, its sources and a question to think about. Unsubscribe any time."
-        />
+        <div
+          id="newsletter-signup"
+          className="mt-10 scroll-mt-24 border-t border-border pt-6"
+        >
+          <NewsletterSignup
+            placement="newsletter_page"
+            title="Get the next issue"
+            description="One email a week: one myth, its sources and a question to think about. Unsubscribe any time."
+          />
+        </div>
       </Container>
     </div>
   );

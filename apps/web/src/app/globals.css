@@ -1506,11 +1506,12 @@ html.cookie-banner-open {
     background: #fff !important;
     color: #000 !important;
   }
-  body:has([data-print-page="worksheet"]) header,
+  body:has([data-print-page="worksheet"]) header:not(.worksheet header),
   body:has([data-print-page="worksheet"]) footer,
   body:has([data-print-page="worksheet"]) nav,
   body:has([data-print-page="worksheet"]) [role="dialog"],
-  body:has([data-print-page="worksheet"]) a[href="#main-content"] {
+  body:has([data-print-page="worksheet"]) a[href="#main-content"],
+  body:has([data-print-page="worksheet"]) .fixed {
     display: none !important;
   }
   .worksheet {
@@ -1521,6 +1522,10 @@ html.cookie-banner-open {
   }
   .worksheet .worksheet-answer-key {
     break-before: page;
+  }
+  [data-print-page="worksheet"]:has([data-print-scope="student"]:checked)
+    .worksheet-answer-key {
+    display: none !important;
   }
 }
 

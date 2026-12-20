@@ -49,6 +49,7 @@ function renderTree(rels = relationships) {
     <DeityFamilyTree
       deityId="zeus"
       deityName="Zeus"
+      pantheonId="greek-pantheon"
       deities={deities}
       relationships={rels}
     />,
@@ -69,6 +70,12 @@ describe("DeityFamilyTree", () => {
     // Heading renders at once; the heavy tree does not.
     expect(screen.getByRole("heading", { name: "Family tree" })).toBeTruthy();
     expect(screen.queryByTestId("tree-content")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Open the full tree" }),
+    ).toHaveAttribute(
+      "href",
+      "/family-tree?pantheon=greek-pantheon&view=network&figure=zeus",
+    );
     // Same box the dynamic loading state uses, so nothing shifts when it swaps.
     expect(screen.getByTestId("family-tree-fallback").className).toContain(
       "h-100",

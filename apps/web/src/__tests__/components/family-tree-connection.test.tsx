@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -6,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RelationshipPathExplorer } from "@/components/family-tree/RelationshipPathExplorer";
 import { FamilyTreePageClient } from "@/app/family-tree/FamilyTreePageClient";
 
@@ -76,7 +77,29 @@ const relationships = [
   },
 ];
 
-afterEach(cleanup);
+beforeEach(() => {
+  // The unit-test environment uses a plain object for window.location.
+  const replaceState = window.history.replaceState.bind(window.history);
+  vi.spyOn(window.history, "replaceState").mockImplementation(
+    (data, unused, url) => {
+      replaceState(data, unused, url);
+      const next = new URL(String(url), "http://localhost");
+      Object.assign(window.location, {
+        href: next.href,
+        search: next.search,
+        hash: next.hash,
+        pathname: next.pathname,
+      });
+    },
+  );
+  window.history.replaceState(null, "", "/family-tree");
+});
+
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/family-tree");
+  vi.restoreAllMocks();
+});
 
 describe("relationship connection explorer", () => {
   it("updates the ordered chain and links its passage with confidence and missing evidence", () => {
@@ -200,4 +223,63 @@ it("resets figure choices and restricts paths when switching traditions", async 
   expect(
     screen.queryByRole("list", { name: "Recorded connection chain" }),
   ).toBeNull();
+});
+
+it("restores the requested view and figure, and responds to history navigation", () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/family-tree?pantheon=greek-pantheon&view=connection&figure=zeus",
+  );
+  render(
+    <FamilyTreePageClient
+      pantheonsData={[{ id: "greek-pantheon", name: "Greek" }]}
+      deitiesData={deities}
+      relationshipsData={relationships}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Connection path view" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByLabelText("From figure")).toHaveValue("zeus");
+
+  fireEvent.click(
+    screen.getByRole("button", { name: "Clear starting figure" }),
+  );
+  expect(new URLSearchParams(window.location.search).get("figure")).toBeNull();
+  expect(screen.getByLabelText("From figure")).toHaveValue("athena");
+
+  act(() => {
+    window.history.replaceState(
+      null,
+      "",
+      "/family-tree?pantheon=unknown&view=invalid&figure=unknown",
+    );
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  expect(screen.getByRole("combobox", { name: "Pantheon" })).toHaveTextContent(
+    "Greek",
+  );
+  expect(
+    screen.getByRole("button", { name: "Hierarchical family tree view" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(
+    screen.queryByRole("button", { name: "Clear starting figure" }),
+  ).toBeNull();
+});
+
+it("links to figures when the chosen tradition has no recorded relationships", () => {
+  render(
+    <FamilyTreePageClient
+      pantheonsData={[{ id: "greek-pantheon", name: "Greek" }]}
+      deitiesData={deities}
+      relationshipsData={[]}
+    />,
+  );
+  const figures = screen.getByRole("region", { name: "Recorded figures" });
+  expect(within(figures).getByRole("link", { name: "Athena" })).toHaveAttribute(
+    "href",
+    "/deities/athena",
+  );
+  expect(within(figures).getByText(/no recorded relationships/)).toBeVisible();
 });

@@ -183,7 +183,7 @@ export function ScrollytellingReader({
           <span className="h-px w-20 bg-gold/40" />
         </div>
         <Link
-          href={backHref}
+          href={`${backHref}#story-sources`}
           className="mt-10 inline-flex min-h-11 items-center rounded-full border border-gold/40 px-6 type-ui text-gold-light transition-colors hover:bg-gold/10"
         >
           Sources and context for this myth

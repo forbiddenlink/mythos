@@ -55,15 +55,22 @@ export interface FamilyTreeRelationship {
 export function DeityFamilyTree({
   deityId,
   deityName,
+  pantheonId,
   deities,
   relationships,
 }: {
   deityId: string;
   deityName: string;
+  pantheonId: string;
   deities: FamilyTreeDeity[];
   relationships: FamilyTreeRelationship[];
 }) {
   if (relationships.length === 0) return null;
+  const treeQuery = new URLSearchParams({
+    pantheon: pantheonId,
+    view: "network",
+    figure: deityId,
+  });
   return (
     <div
       id="family-tree"
@@ -80,7 +87,10 @@ export function DeityFamilyTree({
             {`${deityName}'s parents, consorts, children and rivals, as recorded in the atlas.`}
           </p>
         </div>
-        <Link href="/family-tree" className={`${secondaryLinkClass} shrink-0`}>
+        <Link
+          href={`/family-tree?${treeQuery.toString()}`}
+          className={`${secondaryLinkClass} shrink-0`}
+        >
           Open the full tree
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>

@@ -80,7 +80,7 @@ export default function CosmologyPage() {
             return (
               <li key={c.pantheonId}>
                 <Link
-                  href={`/pantheons/${pantheon.slug}#cosmology-title`}
+                  href={`/pantheons/${pantheon.slug}#cosmology`}
                   className="group flex h-full flex-col rounded-xl border border-gold/20 bg-midnight p-4 text-parchment transition-transform hover:-translate-y-1 hover:border-gold/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   style={{ boxShadow: `inset 0 3px 0 ${accent}` }}
                 >
