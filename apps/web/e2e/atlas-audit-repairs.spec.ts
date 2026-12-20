@@ -78,13 +78,16 @@ test("the full family tree retains the selected tradition, view and starting fig
   await page.goto("/deities/thor");
   await page.getByRole("link", { name: "Open the full tree" }).click();
 
+  await expect(page).toHaveURL((url) => url.pathname === "/family-tree");
   const url = new URL(page.url());
-  expect(url.pathname).toBe("/family-tree");
   expect(url.searchParams.get("pantheon")).toBe("norse-pantheon");
   expect(url.searchParams.get("view")).toBe("network");
   expect(url.searchParams.get("figure")).toBe("thor");
 
   await page.getByRole("button", { name: "Connection path view" }).click();
+  await expect(page).toHaveURL(
+    (url) => url.searchParams.get("view") === "connection",
+  );
   await page.reload();
   await expect(
     page.getByRole("button", { name: "Connection path view" }),
