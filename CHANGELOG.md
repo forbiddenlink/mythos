@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.1](https://github.com/forbiddenlink/mythos/compare/v1.30.0...v1.30.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** upgrade Next.js to 16.5.3 ([#441](https://github.com/forbiddenlink/mythos/issues/441)) ([a77dec6](https://github.com/forbiddenlink/mythos/commit/a77dec6cef6a26d1b4ae5980a63d817ea631e070))
+* improve atlas navigation, print and integration recovery ([#438](https://github.com/forbiddenlink/mythos/issues/438)) ([5ffa58d](https://github.com/forbiddenlink/mythos/commit/5ffa58d6106503bded186d44004c7b01e5b6f996))
+
 ## [1.30.0](https://github.com/forbiddenlink/mythos/compare/v1.29.1...v1.30.0) (2026-12-18)
 
 
