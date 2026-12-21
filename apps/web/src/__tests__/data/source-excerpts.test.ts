@@ -22,7 +22,7 @@ describe("structured primary-source excerpts", () => {
   it("has an explicit, valid web citation and editorial status for every record", () => {
     const excerpts = [...excerptsFrom(deities), ...excerptsFrom(stories)];
 
-    expect(excerpts).toHaveLength(42);
+    expect(excerpts).toHaveLength(43);
     for (const excerpt of excerpts) {
       expect(excerpt.edition.trim()).not.toBe("");
       expect([

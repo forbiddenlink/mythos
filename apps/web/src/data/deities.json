@@ -475,6 +475,20 @@
         "date": "c. 6th century BCE"
       }
     ],
+    "primarySourceExcerpts": [
+      {
+        "text": "There she hangs up her curved bow and her arrows, and heads and leads the dances, gracefully arrayed,",
+        "translation": "There she hangs up her curved bow and her arrows, and heads and leads the dances, gracefully arrayed,",
+        "source": "Homeric Hymn 27 to Artemis",
+        "sourceId": "homeric-hymns",
+        "lineNumbers": "27.16–18 (opening clause of line 18)",
+        "translator": "Hugh G. Evelyn-White",
+        "quoteStatus": "direct-quotation",
+        "verification": "verified",
+        "sourceUrl": "https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0013.tlg027.perseus-eng2/",
+        "edition": "H. G. Evelyn-White, 1914; Perseus Digital Library transcription"
+      }
+    ],
     "worship": {
       "temples": [
         "Artemision at Ephesus",
