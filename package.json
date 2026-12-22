@@ -1,6 +1,6 @@
 {
   "name": "mythos",
-  "version": "1.30.1",
+  "version": "1.31.0",
   "private": true,
   "description": "Mythology & Folklore Encyclopedia - Research-backed interactive database",
   "packageManager": "pnpm@10.34.9",
@@ -82,6 +82,7 @@
       "nanoid": ">=3.3.17 <7.0.0",
       "next": "16.5.3",
       "next-intl": ">=4.9.1 <5.0.0",
+      "parse5": ">=8.1.1 <9",
       "picomatch": ">=4.0.4 <5.0.0",
       "postcss": ">=8.5.18 <9.0.0",
       "postcss-selector-parser@<7.1.6": ">=7.1.6 <8",

@@ -38,6 +38,7 @@ const footerLinks = {
     { label: "Journeys", href: "/journeys" },
     { label: "Quiz", href: "/quiz" },
     { label: "Symbol Memory", href: "/games/memory" },
+    { label: "Myth Map", href: "/games/myth-map" },
     { label: "Daily Review", href: "/review" },
     { label: "Achievements", href: "/achievements" },
     { label: "Your Stats", href: "/progress" },

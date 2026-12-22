@@ -18,4 +18,4 @@ jobs:
       contents: read
       security-events: write
     # Pin to commit SHA (not @main) for supply-chain safety
-    uses: forbiddenlink/.github/.github/workflows/codeql.yml@2606e52c5ea220c9cf669715ca91e18da20f9eaa
+    uses: forbiddenlink/.github/.github/workflows/codeql.yml@46b72b1ff9b48e441255ef846774a6ebb2ab2f89 # main

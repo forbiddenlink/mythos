@@ -233,6 +233,8 @@ describe("POST /api/quiz/generate-from-story", () => {
   });
 
   describe("prompt construction", () => {
+    let lastCall: unknown;
+
     async function capturePrompt(): Promise<string> {
       vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
       const generateObject = vi.fn().mockResolvedValue({
@@ -259,6 +261,7 @@ describe("POST /api/quiz/generate-from-story", () => {
       }));
       const { POST } = await import("@/app/api/quiz/generate-from-story/route");
       await POST(postRequest({ storySlug: "aeneid", count: 5 }));
+      lastCall = generateObject.mock.calls[0]![0];
       return generateObject.mock.calls[0]![0].prompt as string;
     }
 
@@ -277,6 +280,14 @@ describe("POST /api/quiz/generate-from-story", () => {
       expect(prompt.slice(open, close)).toContain("Title:");
       expect(prompt.indexOf("Rules:")).toBeGreaterThan(close);
       expect(prompt).toMatch(/untrusted DATA/i);
+    });
+
+    it("keeps Claude effort low so thinking leaves room for the quiz", async () => {
+      await capturePrompt();
+      expect(lastCall).toMatchObject({
+        maxOutputTokens: 4_000,
+        providerOptions: { anthropic: { effort: "low" } },
+      });
     });
 
     it("lets the model return fewer questions instead of forcing the count", async () => {
