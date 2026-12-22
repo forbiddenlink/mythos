@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.31.0](https://github.com/forbiddenlink/mythos/compare/v1.30.1...v1.31.0) (2026-12-22)
+
+
+### Features
+
+* **games:** add Myth Map, a daily game of placing myths on a map ([#445](https://github.com/forbiddenlink/mythos/issues/445)) ([64ab03a](https://github.com/forbiddenlink/mythos/commit/64ab03a3713b3357eddcd66cf55f764d36b46974))
+
+
+### Bug Fixes
+
+* **quiz:** keep thinking from clipping generated quizzes ([#447](https://github.com/forbiddenlink/mythos/issues/447)) ([febdd40](https://github.com/forbiddenlink/mythos/commit/febdd40818d91484df1f2af1a09563edee8ee48e))
+
 ## [1.30.1](https://github.com/forbiddenlink/mythos/compare/v1.30.0...v1.30.1) (2026-12-20)
 
 
