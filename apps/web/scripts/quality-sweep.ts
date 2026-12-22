@@ -28,6 +28,7 @@ const routes = [
   "/quiz/personality",
   "/games",
   "/games/memory",
+  "/games/myth-map",
   "/compare",
   "/compare/myths",
   "/compare/parallels",

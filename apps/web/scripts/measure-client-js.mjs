@@ -84,6 +84,7 @@ const DEFAULT_ROUTES = [
   "/progress",
   "/review",
   "/games/memory",
+  "/games/myth-map",
   "/facts",
   "/sources",
   "/atlas",

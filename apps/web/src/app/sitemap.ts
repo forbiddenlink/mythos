@@ -135,6 +135,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
+      url: `${BASE_URL}/games/myth-map`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${BASE_URL}/games/memory`,
       changeFrequency: "monthly",
       priority: 0.7,

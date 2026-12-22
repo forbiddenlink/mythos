@@ -16,6 +16,14 @@ export const metadata: Metadata = generateBaseMetadata({
 
 const games = [
   {
+    href: "/games/myth-map",
+    title: "Myth Map",
+    description:
+      "Pin three places from myth on an unlabelled map. New places every day.",
+    kind: "Daily game",
+    image: "/locations/delphi.webp",
+  },
+  {
     href: "/games/memory",
     title: "Symbol Memory",
     description:
@@ -52,7 +60,7 @@ export default function GamesPage() {
       />
 
       <Container className="section-space-sm">
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {games.map((game, index) => (
             <li key={game.href}>
               <Link
@@ -63,8 +71,8 @@ export default function GamesPage() {
                   src={game.image}
                   alt=""
                   fill
-                  loading={index < 3 ? "eager" : undefined}
-                  sizes="(min-width: 768px) 24rem, 100vw"
+                  loading={index < 4 ? "eager" : undefined}
+                  sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw"
                   className="-z-10 object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
                 />
                 <span

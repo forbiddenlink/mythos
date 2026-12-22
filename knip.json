@@ -27,6 +27,7 @@
       },
       "entry": [
         "i18n.ts",
+        "scripts/build-world-outline.mjs",
         "scripts/quality-sweep.ts",
         "scripts/summarize-visual-diffs.mjs",
         "scripts/measure-client-js.mjs"
