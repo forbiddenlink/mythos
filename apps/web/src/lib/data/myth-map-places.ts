@@ -61,7 +61,7 @@ export const MYTH_MAP_CLUES: Readonly<
     "The Cyclades, in the Aegean Sea",
   ],
   "cape-sounion": [
-    "Aegeus saw black sails from this headland and leapt to his death.",
+    "In one telling, Aegeus saw black sails from this headland and leapt to his death.",
     "The southern tip of Attica, Greece",
   ],
   nemea: [
@@ -173,11 +173,11 @@ export const MYTH_MAP_CLUES: Readonly<
     "Central Iraq",
   ],
   eridu: [
-    "Kingship first came down to this city, where Enki's temple stood over the freshwater deep.",
+    "In Sumerian tradition kingship first came down to this city, home to Enki's temple over the freshwater deep.",
     "Southern Iraq",
   ],
   "chichen-itza": [
-    "At each equinox, a serpent of shadow descends the pyramid of Kukulkan.",
+    "Around each equinox, a serpent of shadow descends the pyramid of Kukulkan.",
     "The Yucatán Peninsula, Mexico",
   ],
   palenque: [
@@ -201,7 +201,7 @@ export const MYTH_MAP_CLUES: Readonly<
     "The Society Islands, French Polynesia",
   ],
   "ile-ife": [
-    "Obatala came down from heaven here and made land from the primordial waters.",
+    "An orisha climbed down a chain from heaven here and made land on the primordial waters.",
     "Southwestern Nigeria",
   ],
   oyo: [
@@ -229,7 +229,7 @@ export const MYTH_MAP_CLUES: Readonly<
     "The Pacific coast of Canada",
   ],
   hattusa: [
-    "Temple archives in this capital preserved almost every Hittite myth known today.",
+    "Most of the Hittite myths known today come from clay tablets found in this capital.",
     "Central Türkiye",
   ],
   nerik: [
