@@ -22,7 +22,10 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-const MAX_OUTPUT_TOKENS = 2_000;
+// Claude's adaptive thinking spends from the same output ceiling as the quiz,
+// so keep effort low (as the Oracle does) and leave room for ten questions.
+// A clipped reply makes generateObject throw, which returns the error below.
+const MAX_OUTPUT_TOKENS = 4_000;
 const MAX_REQUEST_BODY_BYTES = 4 * 1024;
 
 const BodySchema = z.object({
@@ -189,7 +192,7 @@ Rules:
 - Wording should be clear for students; avoid trick questions.`;
 
     // The global request cap (checkGlobalOracleBudget above) bounds request
-    // COUNT, not size: a long fullNarrative plus the 2,000-token ceiling can
+    // COUNT, not size: a long fullNarrative plus the output ceiling can
     // cost far more than a typical Oracle chat turn. Reserve against the same
     // daily token budget so this route can't spend past it uncounted.
     const tokens = await reserveOracleTokens(
@@ -216,6 +219,10 @@ Rules:
       schema: QuizOutSchema,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       prompt,
+      providerOptions:
+        selection.provider === "anthropic"
+          ? { anthropic: { effort: "low" } }
+          : undefined,
     });
     await settleOracleTokens(tokens.reservation, result.usage.totalTokens);
     const object = result.object;
