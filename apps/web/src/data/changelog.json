@@ -1,5 +1,16 @@
 [
   {
+    "id": "v1.32.0",
+    "date": "2026-12-23",
+    "version": "1.32.0",
+    "title": "Classroom units are free to copy and adapt",
+    "description": "The terms now give teachers clear permission to reuse the two classroom units.",
+    "changes": [
+      "The Greek vs Norse and Egyptian afterlife units may be printed, copied, shared and adapted for non-commercial educational use, with credit"
+    ],
+    "type": "content"
+  },
+  {
     "id": "v1.15.1",
     "date": "2026-11-02",
     "version": "1.15.1",

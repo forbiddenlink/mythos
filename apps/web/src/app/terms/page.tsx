@@ -13,6 +13,7 @@ export const metadata: Metadata = generateBaseMetadata({
 const TOC = [
   { id: "acceptance-of-terms", label: "Acceptance of Terms" },
   { id: "use-license", label: "Use License" },
+  { id: "classroom-units", label: "Classroom Units" },
   { id: "content", label: "Content" },
   { id: "ai-features", label: "AI Features" },
   { id: "disclaimer", label: "Disclaimer" },
@@ -31,7 +32,7 @@ export default function TermsOfServicePage() {
       title="Terms of Service"
       lede="The terms for reading, sharing and building on Mythos Atlas."
       toc={TOC}
-      meta="Last updated: March 14, 2026"
+      meta="Last updated: December 23, 2026"
     >
       <section id="acceptance-of-terms">
         <h2>Acceptance of Terms</h2>
@@ -55,6 +56,22 @@ export default function TermsOfServicePage() {
           <li>Remove any copyright or proprietary notations</li>
           <li>Transfer the materials to another person</li>
         </ul>
+      </section>
+
+      <section id="classroom-units">
+        <h2>Classroom Units</h2>
+        <p>
+          The{" "}
+          <Link href="/teachers/greek-vs-norse">Greek vs Norse mythology</Link>{" "}
+          and{" "}
+          <Link href="/teachers/egyptian-gods-afterlife">
+            Egyptian gods and the afterlife
+          </Link>{" "}
+          units have their own permission, which replaces the Use License above
+          for those two units. Anyone may print, copy, share and adapt them for
+          non-commercial educational use, with credit to Mythos Atlas and a link
+          to mythosatlas.com/teachers. You may not sell them.
+        </p>
       </section>
 
       <section id="content">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClassroomPermission } from "@/components/worksheet/ClassroomPermission";
 import { PrintButton } from "@/components/worksheet/PrintButton";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import {
@@ -297,6 +298,7 @@ export default function GreekVsNorseUnitPage() {
             vary between sources, so accept well-supported alternatives. More at
             mythosatlas.com/teachers.
           </p>
+          <ClassroomPermission />
         </section>
       </div>
     </div>
