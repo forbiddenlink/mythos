@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.31.1](https://github.com/forbiddenlink/mythos/compare/v1.31.0...v1.31.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** patch the postcss-selector-parser advisory ([#448](https://github.com/forbiddenlink/mythos/issues/448)) ([e3a8c3f](https://github.com/forbiddenlink/mythos/commit/e3a8c3f12c7635da151258970796146c5afd4f9a))
+
 ## [1.31.0](https://github.com/forbiddenlink/mythos/compare/v1.30.1...v1.31.0) (2026-12-22)
 
 
