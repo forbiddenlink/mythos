@@ -2146,6 +2146,13 @@
         "date": "c. 100 CE"
       }
     ],
+    "crossPantheonParallels": [
+      {
+        "pantheonId": "greek-pantheon",
+        "deityId": "aphrodite",
+        "note": "In Isis and Osiris §12 (F. C. Babbitt trans.), Plutarch reports that Nephthys was given “the name of Aphroditê”. This records the comparison in that passage, not an equivalence between the goddesses."
+      }
+    ],
     "worship": {
       "temples": [
         "Rarely given a major temple of her own; she is housed with Osiris, Isis, and Anubis in funerary complexes.",
