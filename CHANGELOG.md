@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.0](https://github.com/forbiddenlink/mythos/compare/v1.32.0...v1.33.0) (2026-12-24)
+
+
+### Features
+
+* **email:** stop optional email after a bounce or complaint ([#453](https://github.com/forbiddenlink/mythos/issues/453)) ([68d0d04](https://github.com/forbiddenlink/mythos/commit/68d0d043d60616aba4b12d6b579ed4dadbcb8169))
+
 ## [1.32.0](https://github.com/forbiddenlink/mythos/compare/v1.31.1...v1.32.0) (2026-12-24)
 
 
