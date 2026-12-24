@@ -8,6 +8,12 @@
  */
 import { findJourneyForPantheon } from "@/lib/journeys";
 import {
+  emailButton,
+  emailFootnote,
+  emailLayout,
+  emailLink,
+  emailParagraph,
+  escapeHtml,
   SUPPORT_LINE,
   SUPPORT_LINK_TEXT,
   SUPPORT_URL,
@@ -226,14 +232,6 @@ function withoutEmDashes(value: string): string {
   return value.replace(/\s*—\s*/g, ", ");
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
 /**
  * Build the issue for the week containing `date`, or null when no story in
  * the catalog has the fields the email needs.
@@ -271,37 +269,54 @@ export function buildWeeklyDigest(
   const journeyUrl = journeyPath
     ? tag(`${DIGEST_BASE_URL}${journeyPath}`)
     : null;
-  const relatedUrl = relatedPath ? tag(`${DIGEST_BASE_URL}${relatedPath}`) : null;
+  const relatedUrl = relatedPath
+    ? tag(`${DIGEST_BASE_URL}${relatedPath}`)
+    : null;
   const supportUrl = tag(SUPPORT_URL);
   const postalAddress = options.postalAddress?.trim() || null;
   const subject = `The weekly myth: ${story.title}`;
 
-  const html = [
-    '<div style="font-family:Georgia,serif;max-width:36rem;margin:0 auto;line-height:1.6;color:#1c1917">',
-    `<p style="font-size:0.8rem;letter-spacing:0.12em;text-transform:uppercase;color:#78350f">Mythos Atlas · The weekly myth</p>`,
-    `<h1 style="font-size:1.6rem;margin:0.25rem 0 1rem">${escapeHtml(story.title)}</h1>`,
-    `<p>${escapeHtml(summary)}</p>`,
-    `<div style="margin:1.25rem 0;padding-left:1rem;border-left:3px solid #b45309"><span style="font-size:0.85rem;color:#57534e">Our retelling</span><br>${escapeHtml(excerpt)}</div>`,
-    notice ? `<p><strong>What to notice:</strong> ${escapeHtml(notice)}</p>` : "",
-    `<p><strong>To think about:</strong> ${escapeHtml(prompt)}</p>`,
-    `<p><strong>In class:</strong> ${escapeHtml(inClass)}</p>`,
-    `<p><a href="${escapeHtml(storyUrl)}">Read the full story and its sources</a></p>`,
-    journey && journeyUrl
-      ? `<p><a href="${escapeHtml(journeyUrl)}">Walk a journey: ${escapeHtml(journey.title)}</a></p>`
-      : "",
-    relatedStory && relatedUrl
-      ? `<p><a href="${escapeHtml(relatedUrl)}">Read next: ${escapeHtml(relatedStory.title)}</a></p>`
-      : "",
-    '<hr style="border:0;border-top:1px solid #d6d3d1;margin:1.5rem 0">',
-    `<p style="font-size:0.85rem;color:#57534e">${SUPPORT_LINE.replace(SUPPORT_LINK_TEXT, `<a href="${escapeHtml(supportUrl)}">${SUPPORT_LINK_TEXT}</a>`)}</p>`,
-    `<p style="font-size:0.8rem;color:#57534e">You get this because you signed up at mythosatlas.com. <a href="${RESEND_UNSUBSCRIBE_PLACEHOLDER}">Unsubscribe</a>.</p>`,
-    postalAddress
-      ? postalAddressHtml(postalAddress)
-      : "",
-    "</div>",
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const labelled = (label: string, value: string) =>
+    emailParagraph(`<strong>${label}:</strong> ${escapeHtml(value)}`);
+  const html = emailLayout({
+    title: story.title,
+    previewText: summary,
+    runningHead: "The weekly myth",
+    bodyHtml: [
+      emailParagraph(escapeHtml(summary)),
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px"><tr><td class="ma-plate" bgcolor="#f8f5ef" style="padding:20px 22px 4px;background-color:#f8f5ef;border-top:2px solid #dc932e">${emailFootnote("Our retelling")}${emailParagraph(escapeHtml(excerpt))}</td></tr></table>`,
+      notice ? labelled("What to notice", notice) : "",
+      labelled("To think about", prompt),
+      labelled("In class", inClass),
+      emailButton(storyUrl, "Read the full story and its sources"),
+      journey && journeyUrl
+        ? emailParagraph(
+            emailLink(journeyUrl, `Walk a journey: ${journey.title}`),
+          )
+        : "",
+      relatedStory && relatedUrl
+        ? emailParagraph(
+            emailLink(relatedUrl, `Read next: ${relatedStory.title}`),
+          )
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    footerHtml: [
+      emailFootnote(
+        SUPPORT_LINE.replace(
+          SUPPORT_LINK_TEXT,
+          emailLink(supportUrl, SUPPORT_LINK_TEXT),
+        ),
+      ),
+      emailFootnote(
+        `You get this because you signed up at mythosatlas.com. ${emailLink(RESEND_UNSUBSCRIBE_PLACEHOLDER, "Unsubscribe")}.`,
+      ),
+      postalAddress ? postalAddressHtml(postalAddress) : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  });
 
   const text = [
     "MYTHOS ATLAS · THE WEEKLY MYTH",
@@ -331,9 +346,7 @@ export function buildWeeklyDigest(
     `${SUPPORT_LINE} ${supportUrl}`,
     "",
     `You get this because you signed up at mythosatlas.com. Unsubscribe: ${RESEND_UNSUBSCRIBE_PLACEHOLDER}`,
-    postalAddress
-      ? postalAddressText(postalAddress)
-      : "",
+    postalAddress ? postalAddressText(postalAddress) : "",
   ]
     .filter((line, i, all) => line !== "" || all[i - 1] !== "")
     .join("\n");
