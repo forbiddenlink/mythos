@@ -8,7 +8,16 @@ import "@/lib/zod-jitless";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { siteConfig } from "@/lib/metadata";
-import { CONFIRMATION_SUBJECT, tagEmailUrl } from "@/lib/newsletter-email";
+import {
+  emailButton,
+  emailFootnote,
+  emailLayout,
+  emailLink,
+  emailParagraph,
+  escapeHtml,
+  CONFIRMATION_SUBJECT,
+  tagEmailUrl,
+} from "@/lib/newsletter-email";
 
 /** The Resend segment the digest is sent to. Not a secret. */
 export const DEFAULT_RESEND_SEGMENT_ID = "ef4d9db5-a6ff-4f30-adf3-be3576e3fe42";
@@ -171,10 +180,6 @@ export const CONFIRMATION_STARTING_POINTS = [
 const CONFIRMATION_CAMPAIGN = "confirmation";
 
 /** `&` is the only character in our own URLs that needs escaping in an attribute. */
-function escapeAttr(value: string): string {
-  return value.replaceAll("&", "&amp;");
-}
-
 export function confirmationEmail(confirmUrl: string): {
   html: string;
   text: string;
@@ -206,15 +211,25 @@ export function confirmationEmail(confirmUrl: string): {
     "",
     ignore,
   ].join("\n");
-  const html = `<p>Someone, hopefully you, asked to receive the Mythos Atlas weekly myth at this address.</p>
-<p><a href="${escapeAttr(confirmHref)}">Confirm the subscription</a></p>
-<p>${expectation}</p>
-<p>While you wait for the first issue, here are three places to start:</p>
-<ul>
-${points.map((p) => `<li><a href="${escapeAttr(p.href)}">${p.label}</a>, ${p.blurb}</li>`).join("\n")}
-</ul>
-<p>${leave}</p>
-<p>${ignore}</p>`;
+  const html = emailLayout({
+    title: "Confirm your weekly myth",
+    previewText: expectation,
+    runningHead: "The weekly myth",
+    bodyHtml: [
+      emailParagraph(
+        "Someone, hopefully you, asked to receive the Mythos Atlas weekly myth at this address.",
+      ),
+      emailButton(confirmHref, "Confirm the subscription"),
+      emailParagraph(expectation),
+      emailParagraph(
+        "While you wait for the first issue, here are three places to start:",
+      ),
+      ...points.map((p) =>
+        emailParagraph(`${emailLink(p.href, p.label)}, ${escapeHtml(p.blurb)}`),
+      ),
+    ].join("\n"),
+    footerHtml: [emailFootnote(leave), emailFootnote(ignore)].join("\n"),
+  });
   return { html, text };
 }
 
