@@ -8,6 +8,7 @@ import {
   reassertUnsubscribed,
 } from "@/lib/newsletter";
 import {
+  assessConsentRepair,
   recordConsentRepair,
   type ConsentLockHandle,
   recordNewsletterUnsubscribe,
@@ -27,6 +28,12 @@ const MAX_BODY_BYTES = 64 * 1024;
  * A confirm that was running around the unsubscribe may have committed over
  * it, so the contact is set unsubscribed again when one is found.
  *
+ * email.bounced (permanent only) and email.complained end the same way: the
+ * unsubscribe is recorded and the contact set unsubscribed, so the weekly
+ * broadcast skips it. The Resend account is shared, so only mail sent from
+ * NEWSLETTER_FROM counts. That update comes back as a contact.updated event,
+ * which finds the contact already unsubscribed and writes nothing more.
+ *
  * contact.created is ignored on purpose: step one creates the contact as
  * unsubscribed, which is not a reader leaving. Requests are authenticated by
  * Resend's signature (RESEND_WEBHOOK_SECRET), not by origin.
@@ -34,7 +41,11 @@ const MAX_BODY_BYTES = 64 * 1024;
 export async function POST(req: NextRequest) {
   const config = getNewsletterConfig();
   const secret = getNewsletterWebhookSecret();
-  if (!config || !secret) {
+  if (!secret) {
+    logger.error("Resend webhook secret is not set", {});
+    return json({ ok: false, reason: "not_configured" }, 500);
+  }
+  if (!config) {
     return json({ ok: false, reason: "not_configured" }, 501);
   }
 
@@ -62,6 +73,10 @@ export async function POST(req: NextRequest) {
     });
   } catch {
     return json({ ok: false, reason: "invalid_signature" }, 401);
+  }
+
+  if (event.type === "email.bounced" || event.type === "email.complained") {
+    return handleUndeliverable(resend, config.from, event);
   }
 
   if (event.type !== "contact.updated" || event.data.unsubscribed !== true) {
@@ -92,6 +107,89 @@ export async function POST(req: NextRequest) {
     return deferRepair(email, atMs, 200);
   }
   return locked.value;
+}
+
+type UndeliverableEvent = Extract<
+  ReturnType<Resend["webhooks"]["verify"]>,
+  { type: "email.bounced" | "email.complained" }
+>;
+
+/** The bare, lowercased address of `a@b.c` or `Name <a@b.c>`. */
+function mailboxOf(value: string): string {
+  return (/<([^<>]*)>\s*$/.exec(value)?.[1] ?? value).trim().toLowerCase();
+}
+
+/** A bounce or complaint about mail this app sent. */
+async function handleUndeliverable(
+  resend: Resend,
+  from: string,
+  event: UndeliverableEvent,
+): Promise<Response> {
+  const ignored = () => json({ ok: true, recorded: false }, 200);
+  if (mailboxOf(String(event.data.from)) !== mailboxOf(from)) return ignored();
+  if (event.type === "email.bounced") {
+    const type = event.data.bounce?.type;
+    if (type && type.toLowerCase() !== "permanent") return ignored();
+  }
+
+  const parsedAt = Date.parse(event.created_at);
+  const atMs = Number.isFinite(parsedAt) ? parsedAt : Date.now();
+  let failed = false;
+  for (const to of event.data.to) {
+    const email = mailboxOf(to);
+    // As for an unsubscribe: record first and outside the lock.
+    if (!(await recordNewsletterUnsubscribe(email, atMs))) {
+      failed = true;
+      continue;
+    }
+    const locked = await withConsentLock(email, (lock) =>
+      unsubscribeUndeliverable(resend, email, atMs, lock),
+    );
+    // A busy lock is fine once the cron has the work.
+    const done = locked.locked
+      ? locked.value
+      : await recordConsentRepair(email, atMs);
+    if (!done) failed = true;
+  }
+  if (failed) {
+    logger.error("Resend event could not be applied", {
+      type: event.type,
+      emailId: event.data.email_id,
+    });
+    return json({ ok: false, reason: "unavailable" }, 500);
+  }
+  return json({ ok: true, recorded: true }, 200);
+}
+
+/**
+ * Under the consent lock. False means Resend should redeliver; the work is
+ * also queued for the cron where the store allows.
+ */
+async function unsubscribeUndeliverable(
+  resend: Resend,
+  email: string,
+  atMs: number,
+  lock: ConsentLockHandle,
+): Promise<boolean> {
+  const verdict = await assessConsentRepair({
+    email,
+    atMs,
+    kind: "unsubscribe",
+    field: "",
+  });
+  // A link requested since the event is a newer intent to subscribe.
+  if (verdict === "superseded") return true;
+  let applied = false;
+  if (verdict === "owed") {
+    try {
+      applied = (await reassertUnsubscribed(resend, email, () => lock.held()))
+        .ok;
+    } catch {
+      // Queued below. Client errors may carry the address, so none is logged.
+    }
+  }
+  if (!applied) await recordConsentRepair(email, atMs);
+  return applied;
 }
 
 /**

@@ -73,8 +73,13 @@ afterEach(() => {
 });
 
 describe("resend webhook: unsubscribe record", () => {
-  it("answers 501 until a signing secret is configured", async () => {
+  it("answers 500 until a signing secret is configured", async () => {
     delete process.env.RESEND_WEBHOOK_SECRET;
+    expect((await POST(hook())).status).toBe(500);
+  });
+
+  it("answers 501 until sign-ups are configured", async () => {
+    delete process.env.RESEND_API_KEY;
     expect((await POST(hook())).status).toBe(501);
   });
 
