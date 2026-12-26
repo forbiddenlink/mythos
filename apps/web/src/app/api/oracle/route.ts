@@ -25,7 +25,10 @@ import { getOracleGroundingForConversation } from "@/lib/oracle/grounding";
 import { trimOracleHistory } from "@/lib/oracle/history";
 import { parseOracleLocale } from "@/lib/oracle/oracle-locale";
 import { buildOracleSystemPrompt } from "@/lib/oracle/prompt";
-import { getOracleModelSelection } from "@/lib/oracle/provider";
+import {
+  getOracleModelSelection,
+  oracleProviderOptions,
+} from "@/lib/oracle/provider";
 import {
   checkOracleAnonymousRateLimit,
   checkOracleRateLimit,
@@ -208,10 +211,7 @@ export async function POST(req: NextRequest) {
       system,
       messages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
-      providerOptions:
-        selection.provider === "anthropic"
-          ? { anthropic: { effort: "low" } }
-          : undefined,
+      providerOptions: oracleProviderOptions(selection.provider),
       onEnd: async ({ totalUsage }) => {
         const used =
           totalUsage.totalTokens ??
@@ -243,6 +243,7 @@ export async function POST(req: NextRequest) {
         writer.merge(
           toUIMessageStream<ToolSet, OracleUIMessage>({
             stream: result.stream,
+            sendReasoning: false,
             onError: () => STREAM_ERROR_MESSAGE,
           }),
         );

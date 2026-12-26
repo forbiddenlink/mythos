@@ -21,7 +21,23 @@ import { logger } from "@/lib/logger";
 export type OracleProvider = "anthropic" | "groq";
 
 export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5";
-export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+/**
+ * Groq no longer serves llama-3.3-70b-versatile (404 model_not_found).
+ * Check before changing: https://console.groq.com/docs/deprecations
+ */
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+
+/**
+ * Both default models reason before answering, and those tokens count against
+ * maxOutputTokens, so keep the effort low for either provider.
+ */
+export function oracleProviderOptions(
+  provider: OracleProvider,
+): Record<string, Record<string, string>> {
+  return provider === "anthropic"
+    ? { anthropic: { effort: "low" } }
+    : { groq: { reasoningEffort: "low" } };
+}
 
 const loggedOnce = new Set<string>();
 function logErrorOnce(key: string, message: string, context?: object): void {
