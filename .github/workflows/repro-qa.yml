@@ -1,7 +1,8 @@
 # Automated QA scan of production via repro-in-a-box (own QA bug-finder tool).
 # Scans the live site for bugs/a11y/console errors and uploads a reproducible bundle.
-# Scheduled/manual only, so it never gates merges. Findings do not fail the run; a scan that
-# cannot start or crashes does.
+# Scheduled/manual only, so it never gates merges. The run fails when a scan cannot
+# start or crashes, or when it finds errors the last passing scan did not have.
+# It keeps failing until they are fixed or accepted.
 name: Repro QA Scan
 
 on:
@@ -9,12 +10,17 @@ on:
     - cron: "0 8 * * 1" # Mondays 08:00 UTC
   workflow_dispatch:
     inputs:
+      accept:
+        description: 'Accept the errors in this scan as known, so they stop failing the run'
+        type: boolean
+        default: false
       url:
         description: "URL to scan"
         required: false
         default: "https://mythosatlas.com"
 
 permissions:
+  actions: read # read the last scan's results
   contents: read
 
 jobs:
@@ -28,7 +34,7 @@ jobs:
       # always matches the version the scanner expects.
       - name: Install repro-in-a-box and its matching browser
         run: |
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/repro" repro-in-a-box@2.12.3
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/repro" repro-in-a-box@2.12.4
           "$RUNNER_TEMP/repro/node_modules/.bin/playwright" install chromium-headless-shell
       - name: Run repro-in-a-box scan
         env:
@@ -45,3 +51,7 @@ jobs:
             repro-results/scan-results*.json
           if-no-files-found: error
           retention-days: 30
+      - name: Fail on new errors
+        uses: forbiddenlink/repro-in-a-box/new-errors@8eda18447989469374f4d9d744c2cb47ca35f829 # main, 2026-12-26
+        with:
+          accept: ${{ inputs.accept || false }}
