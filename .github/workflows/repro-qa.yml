@@ -52,6 +52,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Fail on new errors
-        uses: forbiddenlink/repro-in-a-box/new-errors@3fa736bc9c661da833a8779330564df704ee3d82 # main, 2026-12-26
+        uses: forbiddenlink/repro-in-a-box/new-errors@8eda18447989469374f4d9d744c2cb47ca35f829 # main, 2026-12-26
         with:
           accept: ${{ inputs.accept || false }}
