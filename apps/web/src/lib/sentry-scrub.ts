@@ -632,6 +632,8 @@ function rebuildImage(image: Bag): Bag {
       typeof v === "string" && /^[a-z_]{1,32}$/.test(v) ? v : undefined,
     debug_id: idCheck,
     code_id: idCheck,
+    // Sentry pairs a debug ID with a frame by code_file === abs_path. Without it no source map applies.
+    code_file: (v) => (typeof v === "string" ? stripUrl(v) : undefined),
     image_addr: addr,
     image_size: addr,
     image_vmaddr: addr,
