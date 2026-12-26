@@ -34,7 +34,7 @@ jobs:
       # always matches the version the scanner expects.
       - name: Install repro-in-a-box and its matching browser
         run: |
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/repro" repro-in-a-box@2.12.7
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/repro" repro-in-a-box@2.12.8
           "$RUNNER_TEMP/repro/node_modules/.bin/playwright" install chromium-headless-shell
       - name: Run repro-in-a-box scan
         env:
