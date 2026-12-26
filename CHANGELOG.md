@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.1](https://github.com/forbiddenlink/mythos/compare/v1.33.0...v1.33.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **oracle:** default to a model Groq still serves ([#462](https://github.com/forbiddenlink/mythos/issues/462)) ([dfc7eee](https://github.com/forbiddenlink/mythos/commit/dfc7eee571c5b6526a21a085906f586ad6e326f9))
+* **sentry:** keep code_file so source maps apply ([#457](https://github.com/forbiddenlink/mythos/issues/457)) ([c9db42a](https://github.com/forbiddenlink/mythos/commit/c9db42ac3e066bc0c2f8b09b84ab318401f5ef5d))
+
 ## [1.33.0](https://github.com/forbiddenlink/mythos/compare/v1.32.0...v1.33.0) (2026-12-24)
 
 
