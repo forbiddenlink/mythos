@@ -19,6 +19,7 @@ import {
   __resetProviderLogForTests,
   DEFAULT_ANTHROPIC_MODEL,
   getOracleModelSelection,
+  oracleProviderOptions,
   resolveOracleProvider,
 } from "@/lib/oracle/provider";
 
@@ -91,6 +92,16 @@ describe("oracle provider resolution", () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "a");
     vi.stubEnv("GROQ_API_KEY", "g");
     expect(getOracleModelSelection()?.provider).toBe("groq");
+    expect(groqFactory).toHaveBeenCalledWith("openai/gpt-oss-120b");
+  });
+
+  it("keeps reasoning effort low for both providers", () => {
+    expect(oracleProviderOptions("anthropic")).toEqual({
+      anthropic: { effort: "low" },
+    });
+    expect(oracleProviderOptions("groq")).toEqual({
+      groq: { reasoningEffort: "low" },
+    });
   });
 
   it("logs an invalid ORACLE_PROVIDER and uses default precedence", () => {

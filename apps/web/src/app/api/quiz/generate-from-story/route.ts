@@ -1,7 +1,10 @@
 import { generateObject } from "ai";
 import stories from "@/data/stories.json";
 import { isOracleFlagEnabled } from "@/lib/oracle/availability";
-import { getOracleModelSelection } from "@/lib/oracle/provider";
+import {
+  getOracleModelSelection,
+  oracleProviderOptions,
+} from "@/lib/oracle/provider";
 import {
   checkGlobalOracleBudget,
   releaseGlobalOracleBudget,
@@ -219,10 +222,7 @@ Rules:
       schema: QuizOutSchema,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       prompt,
-      providerOptions:
-        selection.provider === "anthropic"
-          ? { anthropic: { effort: "low" } }
-          : undefined,
+      providerOptions: oracleProviderOptions(selection.provider),
     });
     await settleOracleTokens(tokens.reservation, result.usage.totalTokens);
     const object = result.object;
