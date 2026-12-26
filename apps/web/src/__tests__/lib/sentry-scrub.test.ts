@@ -437,7 +437,7 @@ describe("sentry-scrub: Codex round 2", () => {
     );
   });
 
-  it("rebuilds debug_meta without file paths, drops context lines, scrubs user id and fingerprint", () => {
+  it("rebuilds debug_meta keeping only a stripped code_file, drops context lines, scrubs user id and fingerprint", () => {
     const event = scrubEvent({
       debug_meta: {
         images: [
@@ -479,6 +479,7 @@ describe("sentry-scrub: Codex round 2", () => {
     expect(event.debug_meta.images[0]).toEqual({
       type: "sourcemap",
       debug_id: "abcdef12-3456",
+      code_file: "https://example.test/a.js",
     });
     expect(event.user.id).toBe("[EMAIL]");
   });
