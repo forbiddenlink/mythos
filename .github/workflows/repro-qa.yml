@@ -1,7 +1,8 @@
 # Automated QA scan of production via repro-in-a-box (own QA bug-finder tool).
 # Scans the live site for bugs/a11y/console errors and uploads a reproducible bundle.
 # Scheduled/manual only, so it never gates merges. The run fails when a scan cannot
-# start or crashes, or when it finds errors the last saved scan did not have.
+# start or crashes, or when it finds errors the last passing scan did not have.
+# It keeps failing until they are fixed or accepted.
 name: Repro QA Scan
 
 on:
@@ -9,6 +10,10 @@ on:
     - cron: "0 8 * * 1" # Mondays 08:00 UTC
   workflow_dispatch:
     inputs:
+      accept:
+        description: 'Accept the errors in this scan as known, so they stop failing the run'
+        type: boolean
+        default: false
       url:
         description: "URL to scan"
         required: false
@@ -47,4 +52,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Fail on new errors
-        uses: forbiddenlink/repro-in-a-box/new-errors@8da335bb185aaa7b14e58fa5b88655b263a4e9c3 # main, 2026-12-26
+        uses: forbiddenlink/repro-in-a-box/new-errors@3fa736bc9c661da833a8779330564df704ee3d82 # main, 2026-12-26
+        with:
+          accept: ${{ inputs.accept || false }}
