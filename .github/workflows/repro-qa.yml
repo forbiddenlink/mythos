@@ -1,6 +1,7 @@
 # Automated QA scan of production via repro-in-a-box (own QA bug-finder tool).
 # Scans the live site for bugs/a11y/console errors and uploads a reproducible bundle.
-# Non-blocking: informational artifact, does not gate merges.
+# Scheduled/manual only, so it never gates merges. Findings do not fail the run; a scan that
+# cannot start or crashes does.
 name: Repro QA Scan
 
 on:
@@ -23,18 +24,24 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "22"
+      # Install the scanner into one prefix and use its own playwright, so the browser build
+      # always matches the version the scanner expects.
+      - name: Install repro-in-a-box and its matching browser
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/repro" repro-in-a-box@2.12.3
+          "$RUNNER_TEMP/repro/node_modules/.bin/playwright" install chromium-headless-shell
       - name: Run repro-in-a-box scan
         env:
           SCAN_URL: ${{ github.event.inputs.url || 'https://mythosatlas.com' }}
         run: |
-          npx -y -p repro-in-a-box repro scan "$SCAN_URL" --bundle || true
+          "$RUNNER_TEMP/repro/node_modules/.bin/repro" scan "$SCAN_URL" --bundle -p 40 --scan-timeout 600000
       - name: Upload scan bundle
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repro-qa-bundle
           path: |
-            repro-*.zip
-            scan-results*.json
-          if-no-files-found: warn
+            repro-results/repro-*.zip
+            repro-results/scan-results*.json
+          if-no-files-found: error
           retention-days: 30
