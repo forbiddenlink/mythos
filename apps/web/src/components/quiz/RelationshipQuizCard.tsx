@@ -207,8 +207,8 @@ export function RelationshipQuizCard({
                       : "outline"
                 }
                 className={`w-full justify-between items-center h-auto py-4 px-5 text-lg group transition-all duration-200
-                  ${showCorrect ? "bg-green-600 hover:bg-green-700 border-green-600 text-white" : ""}
-                  ${showIncorrect ? "bg-red-600 hover:bg-red-700 border-red-600 text-white" : ""}
+                  ${showCorrect ? "bg-green-700 border-green-700 text-white disabled:opacity-100" : ""}
+                  ${showIncorrect ? "bg-red-700 dark:bg-red-700 border-red-700 text-white disabled:opacity-100" : ""}
                   ${!showResult && !isSelected ? "hover:border-gold/50 hover:bg-gold/5" : ""}
                 `}
                 onClick={() => handleAnswerSelect(option)}
