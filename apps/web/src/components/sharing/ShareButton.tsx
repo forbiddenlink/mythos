@@ -128,21 +128,21 @@ export function ShareButton({
     );
   }, [shareUrl, surface]);
 
-  // On mobile with native share support, show simple share button
+  // On mobile with native share support, show simple share button. It keeps the
+  // same wrapper as the menu version: callers size the button through it.
   if (hasNativeShare && !isOpen) {
     return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleNativeShare}
-        className={cn(
-          "gap-2 border-gold/30 hover:bg-gold/10 hover:border-gold/50 text-foreground",
-          className,
-        )}
-      >
-        <Share2 className="h-4 w-4" />
-        <span>Share</span>
-      </Button>
+      <div className={cn("relative", className)}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleNativeShare}
+          className="gap-2 border-gold/30 hover:bg-gold/10 hover:border-gold/50 text-foreground"
+        >
+          <Share2 className="h-4 w-4" />
+          <span>Share</span>
+        </Button>
+      </div>
     );
   }
 

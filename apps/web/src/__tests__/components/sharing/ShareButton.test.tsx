@@ -57,3 +57,25 @@ describe("ShareButton copy state", () => {
     expect(clear).toHaveBeenCalledWith(handle);
   });
 });
+
+describe("ShareButton sizing", () => {
+  it("wraps the native share button in the caller's className", async () => {
+    vi.stubGlobal("navigator", { ...navigator, share: vi.fn() });
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true })),
+    );
+    const { container } = render(
+      <ShareButton
+        title="t"
+        text="x"
+        url="https://example.test/a"
+        className="[&_button]:h-12"
+      />,
+    );
+    const button = screen.getByRole("button", { name: /share/i });
+    expect(button.getAttribute("aria-haspopup")).toBeNull();
+    expect(container.firstElementChild?.className).toContain("[&_button]:h-12");
+    expect(container.firstElementChild).not.toBe(button);
+  });
+});
