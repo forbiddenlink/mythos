@@ -6,6 +6,7 @@
 import {
   getNewsletterConfig,
   reassertUnsubscribed,
+  removeFromDigestSegment,
   type NewsletterClient,
 } from "@/lib/newsletter";
 import {
@@ -50,6 +51,7 @@ type RepairOutcome =
  */
 async function reconcileRepair(
   client: NewsletterClient,
+  segmentId: string,
   repair: ConsentRepair,
   lock: ConsentLockHandle,
 ): Promise<RepairOutcome> {
@@ -67,9 +69,16 @@ async function reconcileRepair(
   if (!(await lock.held())) return "lost";
   let ok = false;
   try {
-    const result = await reassertUnsubscribed(client, repair.email, () =>
-      lock.held(),
-    );
+    const mayWrite = () => lock.held();
+    const result =
+      verdict === "owed_segment"
+        ? await removeFromDigestSegment(
+            client,
+            repair.email,
+            segmentId,
+            mayWrite,
+          )
+        : await reassertUnsubscribed(client, repair.email, mayWrite);
     if (result.lost) return "lost";
     ok = result.ok;
   } catch {
@@ -81,14 +90,15 @@ async function reconcileRepair(
 }
 
 /**
- * Idempotent: reassertUnsubscribed reads the contact first and writes only
- * when it is still subscribed, and a record is deleted only after the contact
- * is confirmed unsubscribed, so a crash between the two just repeats a no-op.
+ * Idempotent: both repairs read the contact first and write only when there is
+ * something to undo, and a record is deleted only after that succeeded, so a
+ * crash between the two just repeats a no-op.
  * Each record is handled under its address's consent lock; when the lock
  * cannot be taken the record is skipped (never deleted) until the next run.
  */
 export async function runConsentRepairs(
   client: NewsletterClient,
+  segmentId: string,
 ): Promise<ConsentRepairSummary | null> {
   const repairs = await listConsentRepairs();
   if (!repairs) return null;
@@ -101,7 +111,7 @@ export async function runConsentRepairs(
   };
   for (const repair of repairs) {
     const locked = await withConsentLock(repair.email, (lock) =>
-      reconcileRepair(client, repair, lock),
+      reconcileRepair(client, segmentId, repair, lock),
     );
     if (!locked.locked || locked.value === "lost") {
       summary.skipped += 1;
@@ -134,7 +144,13 @@ export async function handleConsentRepairRequest(
   if (!secret || !config) {
     return json({ ok: false, reason: "not_configured" }, 501);
   }
-  const summary = await runConsentRepairs(deps.createClient(config.apiKey));
+  const summary = await runConsentRepairs(
+    deps.createClient(config.apiKey),
+    config.segmentId,
+  );
   if (!summary) return json({ ok: false, reason: "unavailable" }, 503);
-  return json({ ok: summary.failed === 0, ...summary }, summary.failed ? 502 : 200);
+  return json(
+    { ok: summary.failed === 0, ...summary },
+    summary.failed ? 502 : 200,
+  );
 }

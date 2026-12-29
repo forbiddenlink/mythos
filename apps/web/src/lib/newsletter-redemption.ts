@@ -68,6 +68,19 @@ function unsubscribeKey(email: string): string {
   return `mythos:newsletter:unsub:${createHash("sha256").update(normalized).digest("hex")}`;
 }
 
+/**
+ * How far a stop reaches in the Resend account, which other apps share.
+ * "account": the reader unsubscribed, which Resend applies to the whole contact.
+ * "segment": our mail bounced or drew a complaint, which concerns only our
+ * segment.
+ */
+export type ConsentScope = "account" | "segment";
+
+/** The latest account-wide unsubscribe; unsubscribeKey holds the latest of both. */
+function accountUnsubscribeKey(email: string): string {
+  return `${unsubscribeKey(email)}:account`;
+}
+
 /** Seconds until a verified token's expiry, at least 1. */
 export function secondsUntilTokenExpiry(
   token: string,
@@ -131,7 +144,10 @@ async function tryLock(key: string, token: string): Promise<TryLock> {
     return "acquired";
   }
   try {
-    const set = await redis.set(key, token, { nx: true, px: lockTiming.leaseMs });
+    const set = await redis.set(key, token, {
+      nx: true,
+      px: lockTiming.leaseMs,
+    });
     return set === "OK" ? "acquired" : "busy";
   } catch (error) {
     logger.error("Newsletter consent lock could not be taken", {
@@ -189,8 +205,7 @@ async function isLockHeld(key: string, token: string): Promise<boolean> {
 }
 
 export type ConsentLockResult<T> =
-  | { locked: true; value: T }
-  | { locked: false };
+  { locked: true; value: T } | { locked: false };
 
 /**
  * Run `fn` while holding the consent lock for `email`. Every read-check-mutate
@@ -206,7 +221,10 @@ export async function withConsentLock<T>(
 ): Promise<ConsentLockResult<T>> {
   const key = consentLockKey(email);
   const token = randomUUID();
-  const attempts = Math.max(1, Math.ceil(lockTiming.waitMs / lockTiming.retryMs));
+  const attempts = Math.max(
+    1,
+    Math.ceil(lockTiming.waitMs / lockTiming.retryMs),
+  );
   let acquired = false;
   for (let i = 0; i < attempts; i += 1) {
     const result = await tryLock(key, token);
@@ -308,7 +326,9 @@ export async function claimConfirmToken(
     if (isProductionRuntime()) return { status: "unavailable" };
     const existing = memoryClaims.get(key);
     if (existing && existing.until > now) {
-      return existing.value === DONE ? { status: "done" } : { status: "pending" };
+      return existing.value === DONE
+        ? { status: "done" }
+        : { status: "pending" };
     }
     memoryClaims.set(key, { value: marker, until: now + ttlSeconds * 1000 });
     writeMemoryIndex(email, token, "p");
@@ -354,7 +374,11 @@ async function writeRedisIndex(
     await redis.eval(
       INDEX_SET,
       [confirmIndexKey(email)],
-      [tokenField(token), indexValue(token, end), String(CONFIRM_TOKEN_TTL_SECONDS)],
+      [
+        tokenField(token),
+        indexValue(token, end),
+        String(CONFIRM_TOKEN_TTL_SECONDS),
+      ],
     );
     return true;
   } catch (error) {
@@ -431,21 +455,32 @@ export async function completeConfirmToken(
 
 /**
  * Remember that this address unsubscribed at `atMs`. Any confirm link issued
- * before that moment is refused from then on.
+ * before that moment is refused from then on, whatever the scope.
  */
 export async function recordNewsletterUnsubscribe(
   email: string,
   atMs: number,
+  scope: ConsentScope = "account",
 ): Promise<boolean> {
-  const key = unsubscribeKey(email);
+  // The account key goes first, so whoever sees the shared key can trust it.
+  const keys = [unsubscribeKey(email)];
+  if (scope === "account") keys.unshift(accountUnsubscribeKey(email));
   const redis = getRedis();
   if (!redis) {
     if (isProductionRuntime()) return false;
-    memoryUnsubs.set(key, Math.max(memoryUnsubs.get(key) ?? 0, atMs));
+    for (const key of keys) {
+      memoryUnsubs.set(key, Math.max(memoryUnsubs.get(key) ?? 0, atMs));
+    }
     return true;
   }
   try {
-    await redis.eval(MAX_SET, [key], [String(atMs), String(CONFIRM_TOKEN_TTL_SECONDS)]);
+    for (const key of keys) {
+      await redis.eval(
+        MAX_SET,
+        [key],
+        [String(atMs), String(CONFIRM_TOKEN_TTL_SECONDS)],
+      );
+    }
     return true;
   } catch (error) {
     logger.error("Newsletter unsubscribe record write failed", {
@@ -489,39 +524,51 @@ export async function checkConfirmMutationAllowed(
   }
 }
 
-export type PostMutationVerdict = "ok" | "unsubscribed" | "unavailable";
+export type PostMutationVerdict =
+  "ok" | "unsubscribed" | "undeliverable" | "unavailable";
+
+/**
+ * What a confirm of a link issued at `issuedAtMs` may have overwritten: an
+ * account-wide unsubscribe counts only if it came after the link and no newer
+ * link was asked for since. Null when the store cannot be read.
+ */
+async function overwrittenScope(
+  email: string,
+  issuedAtMs: number,
+  activity: ConfirmActivity[],
+): Promise<ConsentScope | null> {
+  const at = await readUnsubscribeAt(accountUnsubscribeKey(email));
+  if (at === null) return null;
+  return at !== undefined &&
+    at >= issuedAtMs &&
+    !activity.some((a) => a.issuedAtMs > at)
+    ? "account"
+    : "segment";
+}
 
 /**
  * Run after a confirm's last Resend mutation. "unsubscribed" means the reader
  * left after this token was issued and has not asked for a newer link since,
  * so the caller must set the contact unsubscribed again: the mutation that
- * just finished may have committed over the unsubscribe. An unreadable store
- * answers "unavailable" (fail closed).
+ * just finished may have committed over the unsubscribe. "undeliverable" is the
+ * same for a bounce or complaint, which only our segment must reflect. An
+ * unreadable store answers "unavailable" (fail closed).
  */
 export async function checkUnsubscribeAfterMutation(
   token: string,
   email: string,
 ): Promise<PostMutationVerdict> {
-  const unsubKey = unsubscribeKey(email);
   const issuedAtMs = confirmTokenIssuedAtMs(token);
-  const redis = getRedis();
-  let unsubAt: number | null;
-  if (!redis) {
-    if (isProductionRuntime()) return "unavailable";
-    unsubAt = memoryUnsubs.get(unsubKey) ?? null;
-  } else {
-    try {
-      const raw = await redis.get<string | number>(unsubKey);
-      unsubAt = raw === null || raw === undefined ? null : Number(raw);
-    } catch {
-      return "unavailable";
-    }
-  }
-  if (unsubAt === null || !(unsubAt >= issuedAtMs)) return "ok";
+  const unsubAt = await readUnsubscribeAt(unsubscribeKey(email));
+  if (unsubAt === null) return "unavailable";
+  if (unsubAt === undefined || !(unsubAt >= issuedAtMs)) return "ok";
   const activity = await readConfirmActivity(email);
   if (!activity) return "unavailable";
   // A link requested after the unsubscribe is a newer intent to subscribe.
-  return activity.some((a) => a.issuedAtMs > unsubAt) ? "ok" : "unsubscribed";
+  if (activity.some((a) => a.issuedAtMs > unsubAt)) return "ok";
+  const scope = await overwrittenScope(email, issuedAtMs, activity);
+  if (scope === null) return "unavailable";
+  return scope === "account" ? "unsubscribed" : "undeliverable";
 }
 
 /**
@@ -546,7 +593,7 @@ export async function unsubscribeNeedsRepair(
  * Durable consent reconciliation. Resend has no conditional write, so a
  * confirm can commit `unsubscribed: false` over an unsubscribe, and every path
  * that re-applies it can fail. The work is therefore a record of its own, in
- * one hash the cron drains, independent of token redemption. Two kinds:
+ * one hash the cron drains, independent of token redemption. Three kinds:
  *
  * - "confirm": written BEFORE a confirm's first Resend mutation (write-ahead),
  *   so no resubscribe can happen without a record the cron can find. Field
@@ -556,6 +603,9 @@ export async function unsubscribeNeedsRepair(
  * - "unsubscribe": written when a webhook could not re-apply an unsubscribe.
  *   Field is the address hash, value `<atMs>:<email>`. Only ever moves forward:
  *   a delayed older event must not replace a newer reader intent.
+ * - "segment": the same for a bounce or complaint, which only takes the contact
+ *   out of our segment. Field `segment:<address hash>`, kept apart so neither
+ *   kind can replace the other.
  */
 const REPAIR_HASH = "mythos:newsletter:consent-repair";
 const REPAIR_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -567,11 +617,11 @@ export const REPAIR_CLEAR = `if redis.call("hget", KEYS[1], ARGV[1]) == ARGV[2] 
 // Replace the record only when the new one is not older than the stored one.
 export const REPAIR_SET_NEWEST = `local cur = redis.call("hget", KEYS[1], ARGV[1]) if cur then local at = tonumber(string.match(cur, "^(%d+):")) if at and at >= tonumber(ARGV[4]) then return 0 end end redis.call("hset", KEYS[1], ARGV[1], ARGV[2]) redis.call("expire", KEYS[1], ARGV[3]) return 1`;
 
-export type ConsentRepairKind = "unsubscribe" | "confirm";
+export type ConsentRepairKind = "unsubscribe" | "segment" | "confirm";
 
 export interface ConsentRepair {
   email: string;
-  /** Unsubscribe: when the reader's intent was seen. Confirm: token issued-at. */
+  /** Confirm: token issued-at. Otherwise: when the event happened. */
   atMs: number;
   kind: ConsentRepairKind;
   field: string;
@@ -607,7 +657,12 @@ function parseRepair(field: string, raw: unknown): ConsentRepair | null {
   const email = rest.join(":");
   const atMs = Number(at);
   return Number.isFinite(atMs) && email
-    ? { email, atMs, kind: "unsubscribe", field }
+    ? {
+        email,
+        atMs,
+        kind: field.startsWith("segment:") ? "segment" : "unsubscribe",
+        field,
+      }
     : null;
 }
 
@@ -621,7 +676,8 @@ async function writeRepair(
     if (isProductionRuntime()) return false;
     const cur = memoryRepairs.get(repair.field);
     const curAt = cur ? Number(cur.split(":")[0]) : Number.NaN;
-    if (newestOnly && Number.isFinite(curAt) && curAt >= repair.atMs) return true;
+    if (newestOnly && Number.isFinite(curAt) && curAt >= repair.atMs)
+      return true;
     memoryRepairs.set(repair.field, value);
     return true;
   }
@@ -649,19 +705,21 @@ async function writeRepair(
 }
 
 /**
- * Persist "this address must end up unsubscribed". True once a record at least
- * as new as `atMs` is stored.
+ * Persist "this address must end up unsubscribed" (or, for the segment scope,
+ * "out of our segment"). True once a record at least as new as `atMs` is stored.
  */
 export async function recordConsentRepair(
   email: string,
   atMs: number,
+  scope: ConsentScope = "account",
 ): Promise<boolean> {
+  const hash = unsubscribeRepairField(email);
   return writeRepair(
     {
       email,
       atMs,
-      kind: "unsubscribe",
-      field: unsubscribeRepairField(email),
+      kind: scope === "segment" ? "segment" : "unsubscribe",
+      field: scope === "segment" ? `segment:${hash}` : hash,
     },
     true,
   );
@@ -695,7 +753,9 @@ export async function listConsentRepairs(): Promise<ConsentRepair[] | null> {
   }
   try {
     const raw = await redis.hgetall<Record<string, unknown>>(REPAIR_HASH);
-    return Object.entries(raw ?? {}).flatMap(([f, v]) => parseRepair(f, v) ?? []);
+    return Object.entries(raw ?? {}).flatMap(
+      ([f, v]) => parseRepair(f, v) ?? [],
+    );
   } catch {
     return null;
   }
@@ -748,11 +808,10 @@ export async function isConsentRepairCurrent(
   }
 }
 
-/** Latest recorded unsubscribe: a time, undefined for none, null if unreadable. */
+/** The time stored under `key`: undefined for none, null if unreadable. */
 async function readUnsubscribeAt(
-  email: string,
+  key: string,
 ): Promise<number | undefined | null> {
-  const key = unsubscribeKey(email);
   const redis = getRedis();
   if (!redis) {
     if (isProductionRuntime()) return null;
@@ -767,8 +826,10 @@ async function readUnsubscribeAt(
 }
 
 export type ConsentRepairAssessment =
-  /** Re-apply the unsubscribe. */
+  /** Re-apply the unsubscribe to the whole contact. */
   | "owed"
+  /** Take the contact out of our segment again. */
+  | "owed_segment"
   /** The reader asked for a newer link after leaving; do not undo it. */
   | "superseded"
   /** A confirm record with no unsubscribe behind it, past its grace period. */
@@ -786,7 +847,7 @@ export async function assessConsentRepair(
   repair: ConsentRepair,
   now: number = Date.now(),
 ): Promise<ConsentRepairAssessment | null> {
-  const unsubAt = await readUnsubscribeAt(repair.email);
+  const unsubAt = await readUnsubscribeAt(unsubscribeKey(repair.email));
   if (unsubAt === null) return null;
   let at: number;
   if (repair.kind === "confirm") {
@@ -802,5 +863,10 @@ export async function assessConsentRepair(
   }
   const activity = await readConfirmActivity(repair.email);
   if (!activity) return null;
-  return activity.some((a) => a.issuedAtMs > at) ? "superseded" : "owed";
+  if (activity.some((a) => a.issuedAtMs > at)) return "superseded";
+  if (repair.kind === "unsubscribe") return "owed";
+  if (repair.kind === "segment") return "owed_segment";
+  const scope = await overwrittenScope(repair.email, repair.atMs, activity);
+  if (scope === null) return null;
+  return scope === "account" ? "owed" : "owed_segment";
 }

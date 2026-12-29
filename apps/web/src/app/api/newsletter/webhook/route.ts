@@ -6,6 +6,7 @@ import {
   getNewsletterConfig,
   getNewsletterWebhookSecret,
   reassertUnsubscribed,
+  removeFromDigestSegment,
 } from "@/lib/newsletter";
 import {
   assessConsentRepair,
@@ -28,11 +29,11 @@ const MAX_BODY_BYTES = 64 * 1024;
  * A confirm that was running around the unsubscribe may have committed over
  * it, so the contact is set unsubscribed again when one is found.
  *
- * email.bounced (permanent only) and email.complained end the same way: the
- * unsubscribe is recorded and the contact set unsubscribed, so the weekly
- * broadcast skips it. The Resend account is shared, so only mail sent from
- * NEWSLETTER_FROM counts. That update comes back as a contact.updated event,
- * which finds the contact already unsubscribed and writes nothing more.
+ * email.bounced (permanent only) and email.complained are recorded the same
+ * way, and the contact leaves the digest segment, so the weekly broadcast skips
+ * it. The Resend account is shared with other apps, so only mail sent from
+ * NEWSLETTER_FROM counts, and the contact-wide unsubscribed flag is not touched:
+ * it would silence the other apps too.
  *
  * contact.created is ignored on purpose: step one creates the contact as
  * unsubscribed, which is not a reader leaving. Requests are authenticated by
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (event.type === "email.bounced" || event.type === "email.complained") {
-    return handleUndeliverable(resend, config.from, event);
+    return handleUndeliverable(resend, config, event);
   }
 
   if (event.type !== "contact.updated" || event.data.unsubscribed !== true) {
@@ -122,7 +123,7 @@ function mailboxOf(value: string): string {
 /** A bounce or complaint about mail this app sent. */
 async function handleUndeliverable(
   resend: Resend,
-  from: string,
+  { from, segmentId }: { from: string; segmentId: string },
   event: UndeliverableEvent,
 ): Promise<Response> {
   const ignored = () => json({ ok: true, recorded: false }, 200);
@@ -138,17 +139,17 @@ async function handleUndeliverable(
   for (const to of event.data.to) {
     const email = mailboxOf(to);
     // As for an unsubscribe: record first and outside the lock.
-    if (!(await recordNewsletterUnsubscribe(email, atMs))) {
+    if (!(await recordNewsletterUnsubscribe(email, atMs, "segment"))) {
       failed = true;
       continue;
     }
     const locked = await withConsentLock(email, (lock) =>
-      unsubscribeUndeliverable(resend, email, atMs, lock),
+      removeUndeliverable(resend, segmentId, email, atMs, lock),
     );
     // A busy lock is fine once the cron has the work.
     const done = locked.locked
       ? locked.value
-      : await recordConsentRepair(email, atMs);
+      : await recordConsentRepair(email, atMs, "segment");
     if (!done) failed = true;
   }
   if (failed) {
@@ -165,8 +166,9 @@ async function handleUndeliverable(
  * Under the consent lock. False means Resend should redeliver; the work is
  * also queued for the cron where the store allows.
  */
-async function unsubscribeUndeliverable(
+async function removeUndeliverable(
   resend: Resend,
+  segmentId: string,
   email: string,
   atMs: number,
   lock: ConsentLockHandle,
@@ -174,21 +176,24 @@ async function unsubscribeUndeliverable(
   const verdict = await assessConsentRepair({
     email,
     atMs,
-    kind: "unsubscribe",
+    kind: "segment",
     field: "",
   });
   // A link requested since the event is a newer intent to subscribe.
   if (verdict === "superseded") return true;
   let applied = false;
-  if (verdict === "owed") {
+  if (verdict === "owed_segment") {
     try {
-      applied = (await reassertUnsubscribed(resend, email, () => lock.held()))
-        .ok;
+      applied = (
+        await removeFromDigestSegment(resend, email, segmentId, () =>
+          lock.held(),
+        )
+      ).ok;
     } catch {
       // Queued below. Client errors may carry the address, so none is logged.
     }
   }
-  if (!applied) await recordConsentRepair(email, atMs);
+  if (!applied) await recordConsentRepair(email, atMs, "segment");
   return applied;
 }
 

@@ -135,6 +135,15 @@ export interface NewsletterClient {
     >;
     segments: {
       add(options: { email: string; segmentId: string }): Promise<ResendResult>;
+      list(options: { email: string; limit?: number }): Promise<
+        ResendResult & {
+          data?: { data: Array<{ id: string }>; has_more: boolean } | null;
+        }
+      >;
+      remove(options: {
+        email: string;
+        segmentId: string;
+      }): Promise<ResendResult>;
     };
   };
   emails: {
@@ -275,9 +284,11 @@ export type MutationGuard = () => Promise<MutationGuardVerdict>;
 /**
  * Called once after the last mutation. "unsubscribed" means the reader left
  * while the mutation was running, so the contact must be set unsubscribed again.
+ * "undeliverable" means our mail bounced or drew a complaint meanwhile, so the
+ * contact must leave our segment again.
  */
 export type PostMutationCheck = () => Promise<
-  "ok" | "unsubscribed" | "unavailable"
+  "ok" | "unsubscribed" | "undeliverable" | "unavailable"
 >;
 
 export type ConfirmResult =
@@ -332,6 +343,40 @@ export async function reassertUnsubscribed(
 }
 
 /**
+ * Take a contact out of the digest segment, which is all the weekly broadcast
+ * sends to. The Resend account is shared with other apps, so a bounce or
+ * complaint about our mail ends here and leaves the contact-wide `unsubscribed`
+ * flag, which every app's broadcasts obey, alone. Reads first, retries and
+ * honours `mayWrite` for the same reasons as reassertUnsubscribed.
+ */
+export async function removeFromDigestSegment(
+  client: NewsletterClient,
+  email: string,
+  segmentId: string,
+  mayWrite?: () => Promise<boolean>,
+): Promise<{ ok: boolean; lost?: true }> {
+  for (let attempt = 0; attempt < REASSERT_ATTEMPTS; attempt += 1) {
+    const current = await client.contacts.segments.list({ email, limit: 100 });
+    if (current.error) {
+      if (current.error.statusCode === 404) return { ok: true };
+      continue;
+    }
+    const page = current.data;
+    if (
+      page &&
+      !page.has_more &&
+      !page.data.some((segment) => segment.id === segmentId)
+    ) {
+      return { ok: true };
+    }
+    if (mayWrite && !(await mayWrite())) return { ok: false, lost: true };
+    const removed = await client.contacts.segments.remove({ email, segmentId });
+    if (!removed.error || removed.error.statusCode === 404) return { ok: true };
+  }
+  return { ok: false };
+}
+
+/**
  * Step two, run only after the signed link checks out: mark the contact
  * subscribed and put it in the digest segment, which is all the weekly
  * broadcast sends to.
@@ -342,7 +387,8 @@ export async function reassertUnsubscribed(
  * returned (calls are awaited to completion, so nothing runs after this
  * function returns) and catches an unsubscribe that landed while a call was
  * already in flight, which no pre-check can: it sets the contact unsubscribed
- * again, so consent ends on the reader's latest intent.
+ * again (or, for a bounce or complaint, takes it out of the segment again), so
+ * consent ends on the reader's latest intent.
  */
 export async function confirmNewsletterSubscription(
   client: NewsletterClient,
@@ -362,14 +408,22 @@ export async function confirmNewsletterSubscription(
   // "unavailable" cannot tell whether the reader left, so it fails closed too.
   let repaired = false;
   try {
-    repaired = (await reassertUnsubscribed(client, email)).ok;
+    repaired = (
+      verdict === "undeliverable"
+        ? await removeFromDigestSegment(client, email, segmentId)
+        : await reassertUnsubscribed(client, email)
+    ).ok;
   } catch {
     // A throwing client is a failed repair, not a reason to lose the signal.
   }
   if (!repaired) {
     return { ok: false, reason: "upstream_error", repairNeeded: true };
   }
-  return { ok: false, reason: "aborted", verdict };
+  return {
+    ok: false,
+    reason: "aborted",
+    verdict: verdict === "undeliverable" ? "unsubscribed" : verdict,
+  };
 }
 
 async function runConfirm(
