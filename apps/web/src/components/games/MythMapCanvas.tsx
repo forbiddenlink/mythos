@@ -67,6 +67,7 @@ export function MythMapCanvas({
 }: MythMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const zooming = useRef(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const guessing = answers.length === 0;
@@ -101,6 +102,13 @@ export function MythMapCanvas({
       inertia: animate,
     });
     mapRef.current = map;
+    zooming.current = false;
+    map.on("zoomanim", () => {
+      zooming.current = true;
+    });
+    map.on("zoomend", () => {
+      zooming.current = false;
+    });
     const fitWorld = () => {
       map.setMinZoom(0);
       map.setMinZoom(map.getBoundsZoom(WORLD));
@@ -172,10 +180,19 @@ export function MythMapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (answers.length === 0) {
-      map.fitBounds(WORLD);
-      return;
-    }
+    // Leaflet drops a new zoom while one is running, so wait for that one.
+    const fit = (bounds: L.LatLngBounds, options?: L.FitBoundsOptions) => {
+      const run = () => map.fitBounds(bounds, options);
+      if (!zooming.current) {
+        run();
+        return () => {};
+      }
+      map.once("zoomend", run);
+      return () => {
+        map.off("zoomend", run);
+      };
+    };
+    if (answers.length === 0) return fit(WORLD);
     const group = L.featureGroup();
     for (const { name, place, guess } of answers) {
       const line: L.LatLngTuple[] = [
@@ -198,8 +215,9 @@ export function MythMapCanvas({
         .addTo(group);
     }
     group.addTo(map);
-    map.fitBounds(group.getBounds(), { padding: [48, 48], maxZoom: 5 });
+    const cancelFit = fit(group.getBounds(), { padding: [48, 48], maxZoom: 5 });
     return () => {
+      cancelFit();
       group.remove();
     };
   }, [answers]);
