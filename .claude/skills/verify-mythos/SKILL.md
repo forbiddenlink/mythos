@@ -28,6 +28,7 @@ $L node $S/walk.mjs [desktop|phone]    # rough use at 1280 and 390 wide
 node $S/app.mjs stop                   # also undoes what next dev rewrote
 ```
 
+Runs on this Mac only: it uses files outside the repo. Cloud sessions are not supported.
 Run `pnpm install` first in a new worktree. `VERIFY_PORT` changes the port.
 
 ## Env
