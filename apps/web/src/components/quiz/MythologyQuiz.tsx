@@ -154,8 +154,16 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
     const newQuestions: Question[] = [];
     const usedIds = new Set<string>();
 
-    const getRandomDeities = (count: number, excludeId: string) =>
-      shuffle(deities.filter((d) => d.id !== excludeId)).slice(0, count);
+    /** Wrong answers: never the target, nor another deity that is also right. */
+    const getWrongDeities = (
+      target: Deity,
+      isAlsoRight: (d: Deity) => boolean = () => false,
+    ) =>
+      shuffle(
+        deities.filter((d) => d.id !== target.id && !isAlsoRight(d)),
+      ).slice(0, 3);
+    const includesText = (values: string[], text: string) =>
+      values.some((value) => value.toLowerCase() === text.toLowerCase());
 
     // 1. Visual Questions (Randomly select among Deity, Creature, Artifact, or Location)
     const visualPool = ["deity", "creature", "artifact", "location"];
@@ -242,7 +250,7 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
           imageUrl: target.imageUrl,
           options: shuffle([
             target.name,
-            ...getRandomDeities(3, target.id).map((d) => d.name),
+            ...getWrongDeities(target).map((d) => d.name),
           ]),
           correctAnswer: target.name,
           explanation: `This is ${target.name}, the deity of ${target.domain.join(", ")}.`,
@@ -264,6 +272,18 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
 
       if (fromDeity && toDeity) {
         usedIds.add(rel.id);
+        const related = new Set([toDeity.id]);
+        for (const other of rels) {
+          if (other.relationshipType !== rel.relationshipType) continue;
+          if (other.toDeityId === toDeity.id) related.add(other.fromDeityId);
+          // Siblings and spouses are listed in one direction only.
+          if (
+            other.relationshipType !== "parent_of" &&
+            other.fromDeityId === toDeity.id
+          ) {
+            related.add(other.toDeityId);
+          }
+        }
         const relLabel = rel.relationshipType.replace("_", " "); // "parent of"
         newQuestions.push({
           id: 2,
@@ -271,7 +291,9 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
           question: `Who is the ${relLabel.split(" ")[0]} of ${toDeity.name}?`, // Who is the parent of Ares?
           options: shuffle([
             fromDeity.name,
-            ...getRandomDeities(3, fromDeity.id).map((d) => d.name),
+            ...getWrongDeities(fromDeity, (d) => related.has(d.id)).map(
+              (d) => d.name,
+            ),
           ]),
           correctAnswer: fromDeity.name,
           explanation: `${fromDeity.name} is the ${relLabel} ${toDeity.name}.`,
@@ -294,7 +316,9 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
           question: `Which deity is associated with ${target.domain[0]}?`,
           options: shuffle([
             target.name,
-            ...getRandomDeities(3, target.id).map((d) => d.name),
+            ...getWrongDeities(target, (d) =>
+              includesText(d.domain, target.domain[0]),
+            ).map((d) => d.name),
           ]),
           correctAnswer: target.name,
           explanation: `${target.name} is the deity of ${target.domain.join(", ")}.`,
@@ -309,7 +333,9 @@ export function MythologyQuiz({ pool }: { pool: MythologyQuizPool }) {
           question: `Which deity is symbolized by ${target.symbols[0]}?`,
           options: shuffle([
             target.name,
-            ...getRandomDeities(3, target.id).map((d) => d.name),
+            ...getWrongDeities(target, (d) =>
+              includesText(d.symbols, target.symbols[0]),
+            ).map((d) => d.name),
           ]),
           correctAnswer: target.name,
           explanation: `${target.name}'s symbols include ${target.symbols.join(", ")}.`,

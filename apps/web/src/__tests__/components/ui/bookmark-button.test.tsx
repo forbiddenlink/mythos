@@ -272,6 +272,24 @@ describe("BookmarkButton", () => {
         vi.useRealTimers();
       }
     });
+
+    it.each([
+      ["left", 8, "left-0"],
+      ["middle", 500, "left-1/2"],
+      ["right", 980, "right-0"],
+    ])("stays on screen when the button is at the %s", (_, left, expected) => {
+      vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+        1024,
+      );
+      render(<BookmarkButton type="deity" id="tyr" />, { wrapper });
+      const button = screen.getByRole("button");
+      vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(left, 100, 36, 36),
+      );
+      fireEvent.click(button);
+      expect(screen.getByText("Saved to Bookmarks")).toHaveClass(expected);
+      vi.restoreAllMocks();
+    });
   });
 
   describe("Integration with bookmark context", () => {

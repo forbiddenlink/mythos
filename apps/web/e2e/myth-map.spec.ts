@@ -65,3 +65,28 @@ test("Myth Map's hint names the region and stays open after a reload", async ({
     page.getByRole("button", { name: "Hint (keeps 75%)" }),
   ).toHaveCount(0);
 });
+
+test("Myth Map shows the whole world again when Next place is clicked at once", async ({
+  page,
+}) => {
+  const map = await openGame(page);
+  const box = (await map.boundingBox())!;
+  const pinStatus = page.getByText(/^Pin at /);
+
+  /** Longitude the pin gets at a quarter of the map's width. */
+  const longitudeAtQuarter = async () => {
+    await map.click({ position: { x: box.width / 4, y: box.height / 2 } });
+    await expect(pinStatus).toBeAttached();
+    return /, (.+)$/.exec(await pinStatus.innerText())![1];
+  };
+
+  const before = await longitudeAtQuarter();
+  await page.getByRole("button", { name: "Confirm guess" }).click();
+  // Without a wait: the map is still zooming in on the answer.
+  await page
+    .getByRole("button", { name: "Next place" })
+    .evaluate((button: HTMLElement) => button.click());
+  await expect(page.getByText("Place 2 of 3")).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await longitudeAtQuarter()).toBe(before);
+});
