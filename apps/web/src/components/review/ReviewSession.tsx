@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,10 @@ export function ReviewSession({ onComplete }: ReviewSessionProps) {
     incorrect: 0,
   });
 
+  // A rated card stays clickable while it slides out, still holding the
+  // handler from its own render. Each position in the session counts once.
+  const lastRatedIndex = useRef(-1);
+
   // Initialize session with due cards
   useEffect(() => {
     void generateCardsFromProgress().catch(() => {});
@@ -59,7 +63,8 @@ export function ReviewSession({ onComplete }: ReviewSessionProps) {
     sessionCards.length > 0 ? (currentIndex / sessionCards.length) * 100 : 0;
 
   const handleRate = (rating: DifficultyRating) => {
-    if (!currentCard) return;
+    if (!currentCard || currentIndex <= lastRatedIndex.current) return;
+    lastRatedIndex.current = currentIndex;
 
     // Track session stats
     const isCorrect = rating >= 3;
@@ -85,6 +90,7 @@ export function ReviewSession({ onComplete }: ReviewSessionProps) {
   };
 
   const handleRestart = () => {
+    lastRatedIndex.current = -1;
     setCurrentIndex(0);
     setSessionCards([]);
     setSessionComplete(false);
