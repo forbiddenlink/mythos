@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.2](https://github.com/forbiddenlink/mythos/compare/v1.33.1...v1.33.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **quiz:** keep answer feedback readable ([#466](https://github.com/forbiddenlink/mythos/issues/466)) ([ebfd379](https://github.com/forbiddenlink/mythos/commit/ebfd379d980906e0bbbdea92813b67cafd34ba0b))
+* size the share button correctly on phones ([#465](https://github.com/forbiddenlink/mythos/issues/465)) ([fee837a](https://github.com/forbiddenlink/mythos/commit/fee837a5048afa896bc80ca29a8ae33850d9f218))
+
 ## [1.33.1](https://github.com/forbiddenlink/mythos/compare/v1.33.0...v1.33.1) (2026-12-26)
 
 
