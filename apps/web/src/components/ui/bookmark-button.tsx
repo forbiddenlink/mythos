@@ -9,6 +9,25 @@ import { useEffect, useRef, useState } from "react";
 
 /** How long the "Saved" note stays under the button. */
 const NOTE_MS = 2500;
+/** Half the width of the longest note, with room to spare. */
+const NOTE_HALF_WIDTH_PX = 90;
+
+type NoteAlign = "left" | "center" | "right";
+
+const noteAlignMap: Record<NoteAlign, string> = {
+  left: "left-0",
+  center: "left-1/2 -translate-x-1/2",
+  right: "right-0",
+};
+
+/** Lines the note up with the button's edge when centring would cut it off. */
+function alignNote(button: Element): NoteAlign {
+  const { left, width } = button.getBoundingClientRect();
+  const center = left + width / 2;
+  if (center < NOTE_HALF_WIDTH_PX) return "left";
+  const toRightEdge = document.documentElement.clientWidth - center;
+  return toRightEdge < NOTE_HALF_WIDTH_PX ? "right" : "center";
+}
 
 interface BookmarkButtonProps {
   type: BookmarkType;
@@ -42,6 +61,7 @@ export function BookmarkButton({
   const bookmarked = isBookmarked(type, id);
   // A filled heart alone did not tell people where the entry went.
   const [note, setNote] = useState<string | null>(null);
+  const [noteAlign, setNoteAlign] = useState<NoteAlign>("center");
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -56,6 +76,7 @@ export function BookmarkButton({
     e.stopPropagation();
     toggleBookmark(type, id);
     setNote(bookmarked ? "Removed from Bookmarks" : "Saved to Bookmarks");
+    setNoteAlign(alignNote(e.currentTarget));
     if (noteTimer.current) clearTimeout(noteTimer.current);
     noteTimer.current = setTimeout(() => setNote(null), NOTE_MS);
   };
@@ -99,7 +120,10 @@ export function BookmarkButton({
       {note && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-full z-20 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-gold/40 bg-background px-2 py-1 font-sans text-xs text-foreground shadow-md"
+          className={cn(
+            "pointer-events-none absolute top-full z-20 mt-1.5 whitespace-nowrap rounded border border-gold/40 bg-background px-2 py-1 font-sans text-xs text-foreground shadow-md",
+            noteAlignMap[noteAlign],
+          )}
         >
           {note}
         </span>
