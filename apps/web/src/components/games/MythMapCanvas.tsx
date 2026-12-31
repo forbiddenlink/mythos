@@ -35,6 +35,14 @@ const TEARDOWN_MS = 500;
 const PIN_STEP_PX = 12;
 const PIN_BIG_STEP_PX = 72;
 
+/** The world is drawn once, so a point past its edge stops at the edge. */
+function clampToWorld({ lat, lng }: MapPoint): MapPoint {
+  return {
+    lat: Math.max(WORLD.getSouth(), Math.min(WORLD.getNorth(), lat)),
+    lng: Math.max(-180, Math.min(180, lng)),
+  };
+}
+
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
@@ -118,8 +126,7 @@ export function MythMapCanvas({
     map.on("resize", fitWorld);
     map.on("click", (event) => {
       if (!latest.current.guessing) return;
-      const { lat, lng } = event.latlng.wrap();
-      latest.current.onPin({ lat, lng });
+      latest.current.onPin(clampToWorld(event.latlng));
     });
     return () => {
       map.stop();
@@ -251,10 +258,7 @@ export function MythMapCanvas({
     const to = map.containerPointToLatLng(
       from.add([arrow[0] * step, arrow[1] * step]),
     );
-    const next = {
-      lat: Math.max(WORLD.getSouth(), Math.min(WORLD.getNorth(), to.lat)),
-      lng: Math.max(-180, Math.min(180, to.lng)),
-    };
+    const next = clampToWorld(to);
     onPin(next);
     map.panInside([next.lat, next.lng], { padding: [40, 40] });
   };
