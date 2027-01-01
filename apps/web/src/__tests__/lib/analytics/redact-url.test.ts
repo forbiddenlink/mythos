@@ -20,6 +20,20 @@ describe("redactConfirmToken", () => {
     });
   });
 
+  it("strips the token from page addresses used as heatmap keys and keeps every point", () => {
+    const out = redactConfirmToken({
+      properties: {
+        $heatmap_data: {
+          [`${clean}?token=aaa`]: [{ x: 1 }],
+          [`${clean}?token=bbb`]: [{ x: 2 }],
+        },
+      },
+    });
+    expect(out?.properties?.$heatmap_data).toEqual({
+      [clean]: [{ x: 1 }, { x: 2 }],
+    });
+  });
+
   it("leaves other URLs and a dropped event alone", () => {
     const event = {
       properties: { $current_url: "https://mythosatlas.com/stories?page=2" },
