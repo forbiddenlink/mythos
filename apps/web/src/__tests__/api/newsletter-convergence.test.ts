@@ -59,6 +59,9 @@ vi.mock("resend", () => ({
           : { error: { message: "not found", statusCode: 404 }, data: null };
       },
       segments: {
+        async remove() {
+          return { error: null };
+        },
         async add() {
           return { error: null };
         },
