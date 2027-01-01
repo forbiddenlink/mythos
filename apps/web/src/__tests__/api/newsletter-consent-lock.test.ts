@@ -79,6 +79,9 @@ vi.mock("resend", () => ({
           : { error: { message: "not found", statusCode: 404 }, data: null };
       },
       segments: {
+        async remove() {
+          return { error: null };
+        },
         async add() {
           fake.segmentAdds += 1;
           return { error: null };
@@ -158,6 +161,16 @@ const expireLocks = () => {
   }
 };
 const pendingRepairs = () => store.hashes.get(REPAIR_HASH)?.size ?? 0;
+/**
+ * A confirm still running around the unsubscribe: the only case in which a
+ * repair restores the account-wide flag, not just segment removal.
+ */
+const overlappingConfirm = () =>
+  redemption.claimConfirmToken(
+    createConfirmToken(EMAIL, "re_test", new Date(T0)),
+    3600,
+    EMAIL,
+  );
 const contactUnsubscribed = () => fake.contacts.get(EMAIL)?.unsubscribed;
 
 beforeEach(() => {
@@ -235,6 +248,7 @@ describe("the cron never settles a confirm that is still mutating", () => {
 
 describe("an older repair never undoes a newer confirmation", () => {
   it("lets the newer confirm win when it arrives mid-repair", async () => {
+    await overlappingConfirm();
     // A queued repair for an unsubscribe at +5s; the contact reads subscribed.
     await redemption.recordNewsletterUnsubscribe(EMAIL, T0 + 5_000);
     await redemption.recordConsentRepair(EMAIL, T0 + 5_000);
@@ -264,6 +278,7 @@ describe("an older repair never undoes a newer confirmation", () => {
 
 describe("a repair whose lease lapsed during its contact read", () => {
   it("does not write a stale unsubscribe over a newer confirmation", async () => {
+    await overlappingConfirm();
     // A queued repair for an unsubscribe at +5s; the contact reads subscribed.
     await redemption.recordNewsletterUnsubscribe(EMAIL, T0 + 5_000);
     await redemption.recordConsentRepair(EMAIL, T0 + 5_000);
@@ -343,6 +358,7 @@ describe("when the per-address lock cannot be taken", () => {
   });
 
   it("makes the webhook queue the unsubscribe and answer 200", async () => {
+    await overlappingConfirm();
     fake.contacts.set(EMAIL, { unsubscribed: false });
     fake.event = {
       type: "contact.updated",
@@ -402,6 +418,7 @@ describe("a lease that lapses mid-flight", () => {
   });
 
   it("makes the cron keep a record whose lease lapsed during the repair", async () => {
+    await overlappingConfirm();
     await redemption.recordNewsletterUnsubscribe(EMAIL, T0 + 5_000);
     await redemption.recordConsentRepair(EMAIL, T0 + 5_000);
     fake.contacts.set(EMAIL, { unsubscribed: false });

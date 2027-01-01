@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import {
   getNewsletterConfig,
   getNewsletterWebhookSecret,
-  reassertUnsubscribed,
+  suppressContact,
 } from "@/lib/newsletter";
 import {
   assessConsentRepair,
@@ -25,14 +25,14 @@ const MAX_BODY_BYTES = 64 * 1024;
  * this is the only way the app learns of it. A contact.updated event that
  * leaves the contact unsubscribed is recorded, and the confirm route then
  * refuses any link issued before that moment (see newsletter-redemption).
- * A confirm that was running around the unsubscribe may have committed over
- * it, so the contact is set unsubscribed again when one is found.
+ * The contact is also removed from the digest segment. A confirm that was
+ * running around the unsubscribe may have committed over it, and only then is
+ * the account-wide unsubscribed flag set again.
  *
- * email.bounced (permanent only) and email.complained end the same way: the
- * unsubscribe is recorded and the contact set unsubscribed, so the weekly
- * broadcast skips it. The Resend account is shared, so only mail sent from
- * NEWSLETTER_FROM counts. That update comes back as a contact.updated event,
- * which finds the contact already unsubscribed and writes nothing more.
+ * email.bounced (permanent only) and email.complained record the leave and
+ * remove the contact from the digest segment. The Resend account is shared, so
+ * only mail sent from NEWSLETTER_FROM counts and the account-wide flag is never
+ * touched.
  *
  * contact.created is ignored on purpose: step one creates the contact as
  * unsubscribed, which is not a reader leaving. Requests are authenticated by
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (event.type === "email.bounced" || event.type === "email.complained") {
-    return handleUndeliverable(resend, config.from, event);
+    return handleUndeliverable(resend, config, event);
   }
 
   if (event.type !== "contact.updated" || event.data.unsubscribed !== true) {
@@ -99,8 +99,17 @@ export async function POST(req: NextRequest) {
 
   // Looking for an overlapping confirm and re-applying run under the
   // address's consent lock, so no confirm or cron repair slips between them.
+  // Only a contact still in the digest segment needs removing, which also
+  // keeps our own removals from echoing. Unknown membership means remove.
+  const listed = event.data.segment_ids?.includes(config.segmentId) ?? true;
   const locked = await withConsentLock(email, (lock) =>
-    applyUnsubscribe(resend, email, atMs, lock),
+    applyUnsubscribe(
+      resend,
+      email,
+      atMs,
+      { segmentId: config.segmentId, listed },
+      lock,
+    ),
   );
   if (!locked.locked) {
     logger.error("Newsletter consent lock unavailable for unsubscribe", {});
@@ -122,7 +131,7 @@ function mailboxOf(value: string): string {
 /** A bounce or complaint about mail this app sent. */
 async function handleUndeliverable(
   resend: Resend,
-  from: string,
+  { from, segmentId }: { from: string; segmentId: string },
   event: UndeliverableEvent,
 ): Promise<Response> {
   const ignored = () => json({ ok: true, recorded: false }, 200);
@@ -138,12 +147,12 @@ async function handleUndeliverable(
   for (const to of event.data.to) {
     const email = mailboxOf(to);
     // As for an unsubscribe: record first and outside the lock.
-    if (!(await recordNewsletterUnsubscribe(email, atMs))) {
+    if (!(await recordNewsletterUnsubscribe(email, atMs, "segment"))) {
       failed = true;
       continue;
     }
     const locked = await withConsentLock(email, (lock) =>
-      unsubscribeUndeliverable(resend, email, atMs, lock),
+      unsubscribeUndeliverable(resend, segmentId, email, atMs, lock),
     );
     // A busy lock is fine once the cron has the work.
     const done = locked.locked
@@ -167,6 +176,7 @@ async function handleUndeliverable(
  */
 async function unsubscribeUndeliverable(
   resend: Resend,
+  segmentId: string,
   email: string,
   atMs: number,
   lock: ConsentLockHandle,
@@ -177,13 +187,16 @@ async function unsubscribeUndeliverable(
     kind: "unsubscribe",
     field: "",
   });
-  // A link requested since the event is a newer intent to subscribe.
+  // A confirm link issued since the event is a newer intent to subscribe.
   if (verdict === "superseded") return true;
   let applied = false;
   if (verdict === "owed") {
     try {
-      applied = (await reassertUnsubscribed(resend, email, () => lock.held()))
-        .ok;
+      applied = (
+        await suppressContact(resend, email, { segmentId, global: false }, () =>
+          lock.held(),
+        )
+      ).ok;
     } catch {
       // Queued below. Client errors may carry the address, so none is logged.
     }
@@ -214,22 +227,35 @@ async function applyUnsubscribe(
   resend: Resend,
   email: string,
   atMs: number,
+  segment: { segmentId: string; listed: boolean },
   lock: ConsentLockHandle,
 ): Promise<Response> {
   // Record first, then look for a confirm: the confirm side does the reverse
   // (lists itself, then checks for an unsubscribe), so one of us always sees
   // the other. Both outcomes below are safe to repeat.
-  const needsRepair = await unsubscribeNeedsRepair(email, atMs);
-  if (needsRepair === null) {
+  const overlapped = await unsubscribeNeedsRepair(email, atMs);
+  // Also judged against confirmations, so a late replay changes nothing.
+  const verdict = await assessConsentRepair({
+    email,
+    atMs,
+    kind: "unsubscribe",
+    field: "",
+  });
+  if (overlapped === null || verdict === null) {
     logger.error("Newsletter confirm activity could not be read", {});
     return json({ ok: false, reason: "unavailable" }, 503);
   }
-  if (needsRepair) {
+  if (verdict === "owed" && (segment.listed || overlapped)) {
     // A lapsed lease must not be followed by a write; queue it and let Resend retry.
     if (!(await lock.held())) return deferRepair(email, atMs, 503);
     let repaired = false;
     try {
-      repaired = (await reassertUnsubscribed(resend, email)).ok;
+      repaired = (
+        await suppressContact(resend, email, {
+          segmentId: segment.segmentId,
+          global: overlapped,
+        })
+      ).ok;
     } catch (error) {
       logger.error("Newsletter unsubscribe repair threw", {
         error: error instanceof Error ? error.message : String(error),
