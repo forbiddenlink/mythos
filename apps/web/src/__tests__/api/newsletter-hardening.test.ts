@@ -20,7 +20,11 @@ vi.mock("resend", () => ({
       create: resend.create,
       update: resend.update,
       get: resend.get,
-      segments: { add: resend.add, list: resend.list },
+      segments: {
+        add: resend.add,
+        list: resend.list,
+        remove: async () => ({ error: null }),
+      },
     };
     emails = { send: resend.send };
   },
