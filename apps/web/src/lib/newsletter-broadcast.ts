@@ -9,6 +9,7 @@
 import { randomUUID } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { DEFAULT_RESEND_SEGMENT_ID } from "@/lib/newsletter";
+import { hasOwedRemovals } from "@/lib/newsletter-redemption";
 import { getNewsletterPostalAddress } from "@/lib/newsletter-email";
 import {
   buildWeeklyDigest,
@@ -70,7 +71,8 @@ export type DigestRunResult =
   | { status: "sent"; id: string; name: string }
   | {
       status: "blocked";
-      reason: "no_postal_address" | "stale_draft_footer";
+      reason:
+        "no_postal_address" | "stale_draft_footer" | "pending_unsubscribes";
       id: string;
       name: string;
     }
@@ -200,6 +202,13 @@ export async function runWeeklyDigest(
             id: existing.id,
             name,
           };
+        if (await hasOwedRemovals())
+          return {
+            status: "blocked",
+            reason: "pending_unsubscribes",
+            id: existing.id,
+            name,
+          };
         const sent = await client.broadcasts.send(existing.id);
         return sent.error
           ? { status: "error", step: "send" }
@@ -229,6 +238,15 @@ export async function runWeeklyDigest(
       return {
         status: "blocked",
         reason: "no_postal_address",
+        id: created.data.id,
+        name,
+      };
+
+    // Never mail someone who left and has not been removed yet.
+    if (await hasOwedRemovals())
+      return {
+        status: "blocked",
+        reason: "pending_unsubscribes",
         id: created.data.id,
         name,
       };

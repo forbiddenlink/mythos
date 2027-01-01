@@ -15,7 +15,10 @@
  * answered as success.
  *
  * Unsubscribes happen on Resend's hosted page, so the app learns of them from
- * the contact.updated webhook, which calls recordNewsletterUnsubscribe.
+ * the contact.updated webhook, which calls recordNewsletterUnsubscribe. Bounces
+ * and complaints are recorded the same way. The leave records and the issue
+ * time of the newest completed confirmation outlive the token, so a late repair
+ * or replayed webhook is still judged against the reader's latest choice.
  *
  * Resend has no conditional write, so an update already in flight can still
  * commit `unsubscribed: false` over an unsubscribe that lands mid-call. Every
@@ -58,6 +61,12 @@ export const CONFIRM_OVERLAP_SKEW_MS = 2 * 60 * 1000;
 
 const DONE = "done";
 
+/**
+ * How long leave records, the newest confirmation and owed repairs are kept.
+ * Well past any webhook retry or dashboard replay.
+ */
+const CONSENT_RECORD_TTL_SECONDS = 365 * 24 * 60 * 60;
+
 function redemptionKey(token: string): string {
   return `mythos:newsletter:redeemed:${createHash("sha256").update(token).digest("hex")}`;
 }
@@ -66,6 +75,18 @@ function redemptionKey(token: string): string {
 function unsubscribeKey(email: string): string {
   const normalized = email.trim().toLowerCase();
   return `mythos:newsletter:unsub:${createHash("sha256").update(normalized).digest("hex")}`;
+}
+
+/** Set only when the reader left every broadcast, not by a bounce/complaint. */
+function globalLeaveKey(email: string): string {
+  const normalized = email.trim().toLowerCase();
+  return `mythos:newsletter:unsub-global:${createHash("sha256").update(normalized).digest("hex")}`;
+}
+
+/** Issue time of the newest completed confirmation. */
+function confirmedKey(email: string): string {
+  const normalized = email.trim().toLowerCase();
+  return `mythos:newsletter:confirmed:${createHash("sha256").update(normalized).digest("hex")}`;
 }
 
 /** Seconds until a verified token's expiry, at least 1. */
@@ -263,11 +284,15 @@ function parseActivity(raw: unknown): ConfirmActivity | null {
 const memoryClaims = new Map<string, { value: string; until: number }>();
 const memoryUnsubs = new Map<string, number>();
 const memoryConfirms = new Map<string, Map<string, string>>();
+const memoryGlobalLeaves = new Map<string, number>();
+const memoryConfirmed = new Map<string, number>();
 
 export function __resetNewsletterRedemptionForTests(): void {
   memoryClaims.clear();
   memoryUnsubs.clear();
   memoryConfirms.clear();
+  memoryGlobalLeaves.clear();
+  memoryConfirmed.clear();
   memoryRepairs.clear();
   memoryLocks.clear();
   lockTiming = { ...DEFAULT_LOCK_TIMING };
@@ -365,7 +390,10 @@ async function writeRedisIndex(
   }
 }
 
-/** Every confirm listed for the address; null when the store cannot be read. */
+/**
+ * Every confirm listed for the address, plus the newest completed one, which is
+ * kept after the list expires. Null when the store cannot be read.
+ */
 async function readConfirmActivity(
   email: string,
 ): Promise<ConfirmActivity[] | null> {
@@ -382,9 +410,34 @@ async function readConfirmActivity(
       return null;
     }
   }
-  if (!raw) return [];
-  const values = raw instanceof Map ? [...raw.values()] : Object.values(raw);
-  return values.flatMap((v) => parseActivity(v) ?? []);
+  const confirmed = await readTime(confirmedKey(email), memoryConfirmed);
+  if (confirmed === null) return null;
+  const values =
+    raw instanceof Map ? [...raw.values()] : Object.values(raw ?? {});
+  const activity = values.flatMap((v) => parseActivity(v) ?? []);
+  if (confirmed !== undefined) {
+    // Long finished: it can supersede an older leave but never overlaps one.
+    activity.push({ issuedAtMs: confirmed, endMs: Number.NEGATIVE_INFINITY });
+  }
+  return activity;
+}
+
+/** A stored time: undefined for none, null if unreadable. */
+async function readTime(
+  key: string,
+  memory: Map<string, number>,
+): Promise<number | undefined | null> {
+  const redis = getRedis();
+  if (!redis) {
+    if (isProductionRuntime()) return null;
+    return memory.get(key);
+  }
+  try {
+    const raw = await redis.get<string | number>(key);
+    return raw === null || raw === undefined ? undefined : Number(raw);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -406,6 +459,14 @@ export async function completeConfirmToken(
       until: Date.now() + ttlSeconds * 1000,
     });
     writeMemoryIndex(email, token, Date.now());
+    const confirmed = confirmedKey(email);
+    memoryConfirmed.set(
+      confirmed,
+      Math.max(
+        memoryConfirmed.get(confirmed) ?? 0,
+        confirmTokenIssuedAtMs(token),
+      ),
+    );
     return true;
   }
   try {
@@ -415,7 +476,15 @@ export async function completeConfirmToken(
       [marker, DONE, String(ttlSeconds)],
     );
     if (Number(ok) === 1) {
-      // A failed write leaves the entry "p", which only over-repairs.
+      // A failed write of either record only makes later repairs stricter.
+      const issuedAtMs = confirmTokenIssuedAtMs(token);
+      if (Number.isFinite(issuedAtMs)) {
+        await redis.eval(
+          MAX_SET,
+          [confirmedKey(email)],
+          [String(issuedAtMs), String(CONSENT_RECORD_TTL_SECONDS)],
+        );
+      }
       await writeRedisIndex(redis, email, token, Date.now());
       return true;
     }
@@ -430,22 +499,37 @@ export async function completeConfirmToken(
 }
 
 /**
- * Remember that this address unsubscribed at `atMs`. Any confirm link issued
- * before that moment is refused from then on.
+ * Remember that this address left at `atMs`. Any confirm link issued before
+ * that moment is refused from then on. "global" is the reader's own
+ * unsubscribe; "segment" is a bounce or complaint about Mythos mail.
  */
 export async function recordNewsletterUnsubscribe(
   email: string,
   atMs: number,
+  scope: "global" | "segment" = "global",
 ): Promise<boolean> {
-  const key = unsubscribeKey(email);
+  const records: Array<[string, Map<string, number>]> = [
+    [unsubscribeKey(email), memoryUnsubs],
+  ];
+  if (scope === "global") {
+    records.push([globalLeaveKey(email), memoryGlobalLeaves]);
+  }
   const redis = getRedis();
   if (!redis) {
     if (isProductionRuntime()) return false;
-    memoryUnsubs.set(key, Math.max(memoryUnsubs.get(key) ?? 0, atMs));
+    for (const [key, memory] of records) {
+      memory.set(key, Math.max(memory.get(key) ?? 0, atMs));
+    }
     return true;
   }
   try {
-    await redis.eval(MAX_SET, [key], [String(atMs), String(CONFIRM_TOKEN_TTL_SECONDS)]);
+    for (const [key] of records) {
+      await redis.eval(
+        MAX_SET,
+        [key],
+        [String(atMs), String(CONSENT_RECORD_TTL_SECONDS)],
+      );
+    }
     return true;
   } catch (error) {
     logger.error("Newsletter unsubscribe record write failed", {
@@ -489,14 +573,15 @@ export async function checkConfirmMutationAllowed(
   }
 }
 
-export type PostMutationVerdict = "ok" | "unsubscribed" | "unavailable";
+export type PostMutationVerdict =
+  "ok" | "suppressed" | "unsubscribed" | "unavailable";
 
 /**
- * Run after a confirm's last Resend mutation. "unsubscribed" means the reader
- * left after this token was issued and has not asked for a newer link since,
- * so the caller must set the contact unsubscribed again: the mutation that
- * just finished may have committed over the unsubscribe. An unreadable store
- * answers "unavailable" (fail closed).
+ * Run after a confirm's last Resend mutation. "unsubscribed" or "suppressed"
+ * means the reader left after this token was issued (on Resend's page, or by a
+ * bounce or complaint) and has not asked for a newer link since, so the caller
+ * must undo the mutation that just finished. An unreadable store answers
+ * "unavailable" (fail closed).
  */
 export async function checkUnsubscribeAfterMutation(
   token: string,
@@ -521,7 +606,12 @@ export async function checkUnsubscribeAfterMutation(
   const activity = await readConfirmActivity(email);
   if (!activity) return "unavailable";
   // A link requested after the unsubscribe is a newer intent to subscribe.
-  return activity.some((a) => a.issuedAtMs > unsubAt) ? "ok" : "unsubscribed";
+  if (activity.some((a) => a.issuedAtMs > unsubAt)) return "ok";
+  const globalAt = await readTime(globalLeaveKey(email), memoryGlobalLeaves);
+  if (globalAt === null) return "unavailable";
+  return globalAt !== undefined && globalAt >= issuedAtMs
+    ? "unsubscribed"
+    : "suppressed";
 }
 
 /**
@@ -558,7 +648,8 @@ export async function unsubscribeNeedsRepair(
  *   a delayed older event must not replace a newer reader intent.
  */
 const REPAIR_HASH = "mythos:newsletter:consent-repair";
-const REPAIR_TTL_SECONDS = 30 * 24 * 60 * 60;
+// A removal that keeps failing must not be forgotten while it is still owed.
+const REPAIR_TTL_SECONDS = CONSENT_RECORD_TTL_SECONDS;
 /** A confirm with no recorded unsubscribe is given this long to finish. */
 export const CONFIRM_ARM_GRACE_MS = 15 * 60 * 1000;
 // Delete the field only if it still holds the value we repaired, so a newer
@@ -803,4 +894,39 @@ export async function assessConsentRepair(
   const activity = await readConfirmActivity(repair.email);
   if (!activity) return null;
   return activity.some((a) => a.issuedAtMs > at) ? "superseded" : "owed";
+}
+
+/**
+ * True when a repair must also restore the account-wide unsubscribed flag: the
+ * reader set it themselves and a confirm may have written over it. Null when
+ * the store cannot be read.
+ */
+export async function globalRestoreOwed(
+  repair: ConsentRepair,
+): Promise<boolean | null> {
+  const globalAt = await readTime(
+    globalLeaveKey(repair.email),
+    memoryGlobalLeaves,
+  );
+  if (globalAt === null) return null;
+  if (globalAt === undefined) return false;
+  const activity = await readConfirmActivity(repair.email);
+  if (!activity) return null;
+  if (activity.some((a) => a.issuedAtMs > globalAt)) return false;
+  if (repair.kind === "confirm") return globalAt >= repair.atMs;
+  return activity.some((a) => a.endMs >= globalAt - CONFIRM_OVERLAP_SKEW_MS);
+}
+
+/**
+ * True while anyone who left may still be in the digest segment, and when that
+ * cannot be determined. The weekly send is held until this is false.
+ */
+export async function hasOwedRemovals(): Promise<boolean> {
+  const repairs = await listConsentRepairs();
+  if (!repairs) return true;
+  for (const repair of repairs) {
+    const verdict = await assessConsentRepair(repair);
+    if (verdict === null || verdict === "owed") return true;
+  }
+  return false;
 }

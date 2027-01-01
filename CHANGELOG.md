@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.4](https://github.com/forbiddenlink/mythos/compare/v1.33.3...v1.33.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* **newsletter:** stop a Mythos complaint from silencing other products ([#475](https://github.com/forbiddenlink/mythos/issues/475)) ([2212395](https://github.com/forbiddenlink/mythos/commit/2212395539f2a5e65db444c9039dee9c3067c463))
+
 ## [1.33.3](https://github.com/forbiddenlink/mythos/compare/v1.33.2...v1.33.3) (2026-12-29)
 
 

@@ -10,7 +10,11 @@ const resend = vi.hoisted(() => ({
 vi.mock("resend", () => ({
   Resend: class {
     webhooks = { verify: resend.verify };
-    contacts = { get: resend.get, update: resend.update };
+    contacts = {
+      get: resend.get,
+      update: resend.update,
+      segments: { remove: async () => ({ error: null }) },
+    };
   },
 }));
 
