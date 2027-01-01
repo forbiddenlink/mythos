@@ -9,9 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const fake = vi.hoisted(() => ({
-  contacts: new Map<string, { unsubscribed: boolean }>(),
+  contacts: new Map<string, { unsubscribed: boolean; inSegment: boolean }>(),
   updates: [] as Array<{ email: string; unsubscribed?: boolean }>,
-  updateFails: false,
+  removeFails: false,
+  removals: [] as string[],
 }));
 
 vi.mock("resend", async (importOriginal) => {
@@ -32,15 +33,26 @@ vi.mock("resend", async (importOriginal) => {
                   };
             },
             async update(payload: { email: string; unsubscribed?: boolean }) {
-              if (fake.updateFails) {
-                return { error: { message: "boom", statusCode: 500 } };
-              }
               fake.updates.push(payload);
               const contact = fake.contacts.get(payload.email);
               if (contact && payload.unsubscribed !== undefined) {
                 contact.unsubscribed = payload.unsubscribed;
               }
               return { error: null };
+            },
+            segments: {
+              async remove({ email }: { email: string }) {
+                if (fake.removeFails) {
+                  return { error: { message: "boom", statusCode: 500 } };
+                }
+                const contact = fake.contacts.get(email);
+                if (!contact) {
+                  return { error: { message: "not found", statusCode: 404 } };
+                }
+                fake.removals.push(email);
+                contact.inSegment = false;
+                return { error: null };
+              },
             },
           },
         });
@@ -113,7 +125,7 @@ function emailEvent(
   };
 }
 
-const subscribed = () => fake.contacts.get(READER)?.unsubscribed === false;
+const subscribed = () => fake.contacts.get(READER)?.inSegment === true;
 
 beforeEach(() => {
   process.env = { ...ORIGINAL_ENV };
@@ -124,9 +136,10 @@ beforeEach(() => {
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
   __resetNewsletterRedemptionForTests();
   fake.contacts.clear();
-  fake.contacts.set(READER, { unsubscribed: false });
+  fake.contacts.set(READER, { unsubscribed: false, inSegment: true });
   fake.updates.length = 0;
-  fake.updateFails = false;
+  fake.removeFails = false;
+  fake.removals.length = 0;
 });
 
 afterEach(() => {
@@ -181,7 +194,7 @@ describe("resend webhook: bounces and complaints", () => {
   });
 
   it.each(["Permanent", undefined])(
-    "unsubscribes the contact on a bounce of type %s",
+    "removes the contact from the digest on a bounce of type %s",
     async (bounceType) => {
       const res = await POST(
         signed(
@@ -193,19 +206,24 @@ describe("resend webhook: bounces and complaints", () => {
       );
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ ok: true, recorded: true });
-      expect(fake.updates).toEqual([{ email: READER, unsubscribed: true }]);
+      expect(fake.removals).toEqual([READER]);
+      expect(fake.updates).toEqual([]);
     },
   );
 
-  it("unsubscribes every recipient of a complaint", async () => {
-    fake.contacts.set("second@example.org", { unsubscribed: false });
+  it("removes every recipient of a complaint", async () => {
+    fake.contacts.set("second@example.org", {
+      unsubscribed: false,
+      inSegment: true,
+    });
     const res = await POST(
       signed(
         emailEvent("email.complained", { to: [READER, "second@example.org"] }),
       ),
     );
     expect(res.status).toBe(200);
-    expect([...fake.contacts.values()].every((c) => c.unsubscribed)).toBe(true);
+    expect([...fake.contacts.values()].some((c) => c.inSegment)).toBe(false);
+    expect(fake.updates).toEqual([]);
   });
 
   it("answers 200 for an address with no contact", async () => {
@@ -216,8 +234,8 @@ describe("resend webhook: bounces and complaints", () => {
     expect(fake.updates).toEqual([]);
   });
 
-  it("answers 500 when the contact cannot be updated, and queues it", async () => {
-    fake.updateFails = true;
+  it("answers 500 when the contact cannot be removed, and queues it", async () => {
+    fake.removeFails = true;
     const res = await POST(signed(emailEvent("email.complained")));
     expect(res.status).toBe(500);
     expect(await listConsentRepairs()).toMatchObject([
@@ -241,16 +259,16 @@ describe("resend webhook: bounces and complaints", () => {
     const event = emailEvent("email.complained");
     expect((await POST(signed(event))).status).toBe(200);
     expect((await POST(signed(event))).status).toBe(200);
-    // What Resend sends back after the update above.
+    // An update Resend might send back for the removed contact.
     const echo = await POST(
       signed({
         type: "contact.updated",
         created_at: new Date().toISOString(),
-        data: { email: READER, unsubscribed: true },
+        data: { email: READER, unsubscribed: false, segment_ids: [] },
       }),
     );
     expect(echo.status).toBe(200);
-    expect(fake.updates).toHaveLength(1);
+    expect(fake.updates).toEqual([]);
     expect(subscribed()).toBe(false);
   });
 
@@ -272,9 +290,11 @@ describe("resend webhook: bounces and complaints", () => {
     const token = createConfirmToken(READER, "re_test");
     const claim = await claimConfirmToken(token, 3600, READER);
     if (claim.status !== "claimed") throw new Error("claim failed");
-    // Resend sends a broadcast only to contacts that are not unsubscribed.
+    // The broadcast goes to segment members that are not unsubscribed.
     const recipients = () =>
-      [...fake.contacts].filter(([, c]) => !c.unsubscribed).map(([e]) => e);
+      [...fake.contacts]
+        .filter(([, c]) => c.inSegment && !c.unsubscribed)
+        .map(([e]) => e);
     expect(recipients()).toEqual([READER]);
 
     await POST(
