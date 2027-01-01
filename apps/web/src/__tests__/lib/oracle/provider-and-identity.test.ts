@@ -104,6 +104,15 @@ describe("oracle provider resolution", () => {
     });
   });
 
+  it("sends Groq reasoning effort only to models that accept it", () => {
+    vi.stubEnv("GROQ_ORACLE_MODEL", "llama-3.1-8b-instant");
+    expect(oracleProviderOptions("groq")).toEqual({});
+    vi.stubEnv("GROQ_ORACLE_MODEL", "openai/gpt-oss-20b");
+    expect(oracleProviderOptions("groq")).toEqual({
+      groq: { reasoningEffort: "low" },
+    });
+  });
+
   it("logs an invalid ORACLE_PROVIDER and uses default precedence", () => {
     vi.stubEnv("ORACLE_PROVIDER", "openai");
     vi.stubEnv("GROQ_API_KEY", "g");

@@ -78,6 +78,37 @@ function openGame(places: readonly MythMapPlace[], daysBack = 0): Game {
   };
 }
 
+/**
+ * The game brought up to date with what another tab has saved since. Returns the
+ * same object when there is nothing newer, so writing it is safe.
+ */
+function catchUp(game: Game, places: readonly MythMapPlace[]): Game {
+  if (game.daysBack !== 0) return game;
+  const raw = readSave();
+  let savedDate = "";
+  try {
+    savedDate = String(JSON.parse(raw ?? "null")?.date ?? "");
+  } catch {
+    // Unreadable save: nothing to catch up with.
+  }
+  if (savedDate > game.date && savedDate <= getLocalToday()) {
+    return openGame(places);
+  }
+  const save = parseSave(raw, game.date, game.round);
+  if (!save) return game;
+  const ahead =
+    save.guesses.some((saved, i) => {
+      const mine = game.guesses[i];
+      return saved.lat !== mine?.lat || saved.lng !== mine.lng;
+    }) ||
+    (save.guesses.length === game.guesses.length &&
+      save.hintFor !== null &&
+      game.hintFor === null);
+  return ahead
+    ? { ...game, guesses: save.guesses, hintFor: save.hintFor, revealed: false }
+    : game;
+}
+
 const SHARE_MESSAGE: Readonly<Record<ShareOutcome, string>> = {
   shared: "Shared.",
   copied: "Result copied.",
@@ -101,27 +132,44 @@ export function MythMapGame({ places }: { places: MythMapPlace[] }) {
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      setGame((current) => {
-        if (!current || current.date === getLocalToday()) return current;
+      setGame((stale) => {
+        if (!stale) return stale;
+        const current = catchUp(stale, places);
+        if (current.date === getLocalToday()) return current;
         const started = current.guesses.length > 0 || current.revealed;
         const finished = current.guesses.length === current.round.length;
         return started && !finished ? current : openGame(places);
       });
     };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY) return;
+      setGame((current) => current && catchUp(current, places));
+    };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("storage", onStorage);
+    };
   }, [places]);
 
-  const update = useCallback((next: Game) => {
-    setGame(next);
-    if (next.daysBack === 0) {
-      writeSave({
-        date: next.date,
-        guesses: next.guesses,
-        hintFor: next.hintFor,
-      });
-    }
-  }, []);
+  /** False when another tab got further, so nothing was written. */
+  const update = useCallback(
+    (next: Game) => {
+      const synced = catchUp(next, places);
+      setGame(synced);
+      if (synced !== next) return false;
+      if (next.daysBack === 0) {
+        writeSave({
+          date: next.date,
+          guesses: next.guesses,
+          hintFor: next.hintFor,
+        });
+      }
+      return true;
+    },
+    [places],
+  );
 
   const results = useMemo(
     () =>
@@ -156,9 +204,9 @@ export function MythMapGame({ places }: { places: MythMapPlace[] }) {
     }
     const guess: MythMapGuess = { ...pin, placeId: place.id, hint: hintOpen };
     const guesses = [...game.guesses, guess];
-    update({ ...game, guesses, hintFor: null, revealed: true });
+    const kept = update({ ...game, guesses, hintFor: null, revealed: true });
     setPin(null);
-    if (isDaily && guesses.length === game.round.length) {
+    if (kept && isDaily && guesses.length === game.round.length) {
       trackEvent("quiz_completed", {
         quizId: "myth-map",
         score: total + scoreGuess(place, guess).points,
