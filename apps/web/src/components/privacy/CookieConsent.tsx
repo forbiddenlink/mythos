@@ -143,7 +143,7 @@ export function CookieConsent() {
             </button>
             <button
               onClick={handleAccept}
-              className="rounded-md border border-gold/40 bg-gold px-3 py-1.5 text-xs font-medium text-background transition-colors hover:bg-gold/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md border border-gold/40 bg-gold px-3 py-1.5 text-xs font-medium text-midnight transition-colors hover:bg-gold/90 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={gpcActive}
               title={
                 gpcActive
