@@ -129,7 +129,7 @@ export function Header() {
             {savedCount > 0 ? (
               <span
                 aria-hidden="true"
-                className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 font-sans text-[0.625rem] font-semibold leading-none tabular-nums text-background"
+                className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 font-sans text-[0.625rem] font-semibold leading-none tabular-nums text-midnight"
               >
                 {savedCount}
               </span>

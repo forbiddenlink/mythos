@@ -28,15 +28,31 @@ export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5";
 export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 
 /**
+ * Groq rejects "low" effort on models outside this list, so an override gets no
+ * setting. Check before changing: https://console.groq.com/docs/reasoning
+ */
+const GROQ_LOW_EFFORT_MODELS = new Set([
+  DEFAULT_GROQ_MODEL,
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+  "meta-models/muse-spark-open",
+]);
+
+function groqModelId(): string {
+  return process.env.GROQ_ORACLE_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+}
+
+/**
  * Both default models reason before answering, and those tokens count against
  * maxOutputTokens, so keep the effort low for either provider.
  */
 export function oracleProviderOptions(
   provider: OracleProvider,
 ): Record<string, Record<string, string>> {
-  return provider === "anthropic"
-    ? { anthropic: { effort: "low" } }
-    : { groq: { reasoningEffort: "low" } };
+  if (provider === "anthropic") return { anthropic: { effort: "low" } };
+  return GROQ_LOW_EFFORT_MODELS.has(groqModelId())
+    ? { groq: { reasoningEffort: "low" } }
+    : {};
 }
 
 const loggedOnce = new Set<string>();
@@ -99,7 +115,7 @@ function buildModel(provider: OracleProvider): LanguageModel {
       process.env.ANTHROPIC_ORACLE_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL,
     );
   }
-  return groq(process.env.GROQ_ORACLE_MODEL?.trim() || DEFAULT_GROQ_MODEL);
+  return groq(groqModelId());
 }
 
 function tryBuildModel(provider: OracleProvider): LanguageModel | null {

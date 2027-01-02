@@ -52,7 +52,7 @@ Editorial hubs that set a modern retelling or an ancient epic beside its sources
 
 ## Oracle (AI assistant)
 
-The Oracle answers mythology questions using Anthropic Claude. When your question matches catalog entries, the API attaches snippets from the static encyclopedia (and key deity relationship edges), returns `X-Mythos-Grounding-Hits`, and may return `X-Mythos-Citations` (base64url JSON of `{ type, slug, title, path }[]`). Semantic similarity uses optional precomputed vectors in `src/data/oracle-embeddings.json` (generate via `pnpm --filter web run generate:embeddings` with `OPENAI_API_KEY`). The client sends UI `locale` (`en` | `es` | `fr` | `de`) for stopwords and answer language hints. Requires `ANTHROPIC_API_KEY`; optional Upstash Redis for rate limits — see `.env.example`.
+The Oracle is currently unavailable on the live site. When it is switched on, it answers mythology questions using Anthropic Claude. When your question matches catalog entries, the API attaches snippets from the static encyclopedia (and key deity relationship edges), returns `X-Mythos-Grounding-Hits`, and may return `X-Mythos-Citations` (base64url JSON of `{ type, slug, title, path }[]`). Semantic similarity uses optional precomputed vectors in `src/data/oracle-embeddings.json` (generate via `pnpm --filter web run generate:embeddings` with `OPENAI_API_KEY`). The client sends UI `locale` (`en` | `es` | `fr` | `de`) for stopwords and answer language hints. Requires `ANTHROPIC_API_KEY`; optional Upstash Redis for rate limits — see `.env.example`.
 
 ## Editorial & trust signals
 
